@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:social_downloader/main.dart';
+import 'package:social_downloader/tiktok_page.dart';
 
 Map instagramVideo = {
   "url": "",
@@ -36,7 +37,7 @@ Future<void> downloadProgress(Function(double) onReceive) async {
     var state = res["status"];
     onReceive(progress);
     if (state["state"] == 'completed' || state["state"] == 'error') break;
-    Future.delayed(Duration(seconds: 1));
+    Future.delayed(Duration(milliseconds: 50));
   }
 }
 
@@ -133,7 +134,11 @@ class _InstagramPageState extends State<InstagramPage> {
                           instagramVideo["duration"] = videoInfo["duration_string"];
                           instagramVideo["views"] = videoInfo["views"];
                           instagramVideo["likes"] = videoInfo["likes"];
-                          instagramVideo["thumbnail"] = videoInfo["thumbnail"];
+                          if (videoInfo["thumbnail"] == null) {
+                            instagramVideo["thumbnail"] = "https://imgs.search.brave.com/YTk2Sc8gr8_1nZY14fHzp8O_wakDNGyZZoQ0Spllcbo/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWFn/ZXMucGV4ZWxzLmNv/bS9waG90b3MvNTc0/OTc1Ny9wZXhlbHMt/cGhvdG8tNTc0OTc1/Ny5qcGVnP2NzPXRp/bnlzcmdiJmRwcj0x/Jnc9NTAw";
+                          } else {
+                            instagramVideo["thumbnail"] = videoInfo["thumbnail"];
+                          }
                           setState(() {
                             gettinginfo = false;
                             hasInfo = true;
@@ -206,24 +211,37 @@ class _InstagramPageState extends State<InstagramPage> {
                         if (!downloading && !preparing && hasInfo) ...[
                           MaterialButton(
                             onPressed: () async {
-                              setState(() {preparing = true;});
-                              channel.invokeMethod('downloadVideo', {'resolution': 1440});
-                              setState(() {
-                                preparing = false; 
-                                downloading = true; 
-                                progress = 0; 
-                              });
-                              await downloadProgress((sp) {
+                              try {
+                                setState(() {preparing = true;});
+                                channel.invokeMethod('downloadVideo', {'resolution': 1440});
                                 setState(() {
-                                  progress = sp;
+                                  preparing = false; 
+                                  downloading = true; 
+                                  progress = 0; 
                                 });
-                              },);
-                              // final message = await saveVideo(path!);
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the video Saved to Gallery"),duration: Duration(seconds: 5),));
-                              setState(() {
-                                downloading = false;
-                                clearVideoInfo(instagramVideo);
-                              });
+                                await downloadProgress((sp) {
+                                  setState(() {
+                                    progress = sp;
+                                  });
+                                },);
+                                // final message = await saveVideo(path!);
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the video Saved to Downloads"),duration: Duration(seconds: 5),));
+                                setState(() {
+                                  downloading = false;
+                                  clearVideoInfo(instagramVideo);
+                                });
+                              } on Exception catch (e) {
+                                String msg = "Unexpected error: $e";
+                                if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
+                                }
+                                setState(() {
+                                  preparing = false;
+                                  downloading = false;
+                                  progress = 0;
+                                  clearVideoInfo(tiktokVideo);
+                                });
+                              }
                             },
                             height: 40,
                             color: Colors.red,
@@ -233,24 +251,37 @@ class _InstagramPageState extends State<InstagramPage> {
                           ),
                           MaterialButton(
                             onPressed: () async {
-                              setState(() {preparing = true;});
-                              channel.invokeMethod('downloadAudio');
-                              setState(() { 
-                                preparing = false;
-                                downloading = true; 
-                                progress = 0;
-                              });
-                              await downloadProgress((sp) {
-                                setState(() {
-                                  progress = sp;
+                              try {
+                                setState(() {preparing = true;});
+                                channel.invokeMethod('downloadAudio');
+                                setState(() { 
+                                  preparing = false;
+                                  downloading = true; 
+                                  progress = 0;
                                 });
-                              },);
-                              // final message = await saveAudio(path!);
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Saved to Music/SocialDownloader"),duration: Duration(seconds: 5),));
-                              setState(() {
-                                downloading = false;
-                                clearVideoInfo(instagramVideo);
-                              });
+                                await downloadProgress((sp) {
+                                  setState(() {
+                                    progress = sp;
+                                  });
+                                },);
+                                // final message = await saveAudio(path!);
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the audio saved to Downloads"),duration: Duration(seconds: 5),));
+                                setState(() {
+                                  downloading = false;
+                                  clearVideoInfo(instagramVideo);
+                                });
+                              } on Exception catch (e) {
+                                String msg = "Unexpected error: $e";
+                                if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
+                                }
+                                setState(() {
+                                  preparing = false;
+                                  downloading = false;
+                                  progress = 0;
+                                  clearVideoInfo(instagramVideo);
+                                });
+                              }
                             },
                             height: 40,
                             color: Colors.blue,

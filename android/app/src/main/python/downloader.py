@@ -179,7 +179,8 @@ class MediaContent:
                         self.formats_list["144"] = True
                         self.size_list["144_size"] = round(format_size / 1000000)
         else:
-            print("Valid URL, but no video could be found or the site isn't supported.")
+            print("Valid URL, but no video could be found or the site isn't supported")
+            raise ValueError("Valid URL, but no video could be found or the site isn't supported")
     
     def download_video(self,resolution):
         ydl_opts = {
@@ -272,8 +273,6 @@ def download_video(resolution: int):
         download_status["state"] = "completed"
         download_status["message"] = f"Video downloaded at {resolution}p"
         return {"download" : "Video downloaded at {resolution}p as mp4"}
-    except FileNotFoundError as e:
-        raise ValueError(str(e))
     except (ValueError, DownloadError) as e:
         raise ValueError(f"Could not download: {e}")
 
@@ -292,7 +291,5 @@ def download_audio():
         download_status["state"] = "completed"
         download_status["message"] = f"Audio downloaded as mp3"
         return {"download": "Audio downloaded as mp3"}
-    except FileNotFoundError as e:
-        raise ValueError(str(e))
     except (ValueError, DownloadError) as e:
         raise ValueError(f"Could not download: {e}")

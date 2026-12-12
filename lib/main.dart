@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:gal/gal.dart';
 import 'package:flutter/material.dart';
-import 'package:media_store_plus/media_store_plus.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'homepage.dart';
@@ -28,17 +27,10 @@ Future<String?> saveAudio(String tempPath) async {
   final file = File(tempPath);
 
   if (Platform.isAndroid) {
-    await MediaStore.ensureInitialized();
-    MediaStore.appFolder = 'SocialDownloader';
-    await MediaStore().saveFile(
-      tempFilePath: tempPath,
-      dirType: DirType.audio,
-      dirName: DirName.music,
-    );
     if (await file.exists()) {
       await file.delete();
     }
-    return 'Saved to Music/SocialDownloader';
+    return 'Saved to Downloads';
   }
   if (Platform.isIOS) {
     final docs = await getApplicationDocumentsDirectory();

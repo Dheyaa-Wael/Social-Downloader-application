@@ -68,7 +68,7 @@ Future<void> downloadProgress(Function(double) onReceive) async {
     var state = res["status"];
     onReceive(progress);
     if (state["state"] == 'completed' || state["state"] == 'error') break;
-    Future.delayed(Duration(seconds: 1));
+    Future.delayed(Duration(milliseconds: 50));
   }
 }
 
@@ -170,7 +170,11 @@ class _YoutubePageState extends State<YoutubePage> {
                     youtubeVideo["duration"] = videoInfo["duration_string"];
                     youtubeVideo["views"] = videoInfo["views"];
                     youtubeVideo["likes"] = videoInfo["likes"];
-                    youtubeVideo["thumbnail"] = videoInfo["thumbnail"];
+                    if (videoInfo["thumbnail"] == null) {
+                      youtubeVideo["thumbnail"] = "https://imgs.search.brave.com/h-EqhIljG8_RZjWto2cCXHy449iMQ5HFvwrLsZIBn04/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/YW5pbWF0cm9uLmNv/bS9ibG9nL3dwLWNv/bnRlbnQvdXBsb2Fk/cy8yMDIzLzAzL0Jl/c3QtWW91VHViZS1Q/cm9maWxlLVBpY3R1/cmUtdGl0bGUtaW1h/Z2UtMTAyNHg2ODMu/anBn";
+                    } else {
+                      youtubeVideo["thumbnail"] = videoInfo["thumbnail"];
+                    }
                     formats = Map<String, dynamic>.from(videoInfo["formats"]);
                     videoSizes = (videoInfo["sizes"]);
                     setState(() {
@@ -295,24 +299,37 @@ class _YoutubePageState extends State<YoutubePage> {
                         if (!downloading && !preparing && hasInfo) ...[
                           MaterialButton(
                             onPressed: () async {
-                              setState(() {preparing = true;});
-                              channel.invokeMethod('downloadVideo', {'resolution': selectedResolution});
-                              setState(() {
-                                preparing = false; 
-                                downloading = true; 
-                                progress = 0; 
-                              });
-                              await downloadProgress((sp) {
+                              try{
+                                setState(() {preparing = true;});
+                                channel.invokeMethod('downloadVideo', {'resolution': selectedResolution});
                                 setState(() {
-                                  progress = sp;
+                                  preparing = false; 
+                                  downloading = true; 
+                                  progress = 0; 
                                 });
-                              },);
-                              // final message = await saveVideo(path!);
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the video Saved to Gallery"),duration: Duration(seconds: 5),));
-                              setState(() {
-                                downloading = false;
-                                clearVideoInfo(youtubeVideo);
-                              });
+                                await downloadProgress((sp) {
+                                  setState(() {
+                                    progress = sp;
+                                  });
+                                },);
+                                // final message = await saveVideo(path!);
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the video Saved to Downloads"),duration: Duration(seconds: 5),));
+                                setState(() {
+                                  downloading = false;
+                                  clearVideoInfo(youtubeVideo);
+                                });
+                              } on Exception catch (e) {
+                                String msg = "Unexpected error: $e";
+                                if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
+                                }
+                                setState(() {
+                                  preparing = false;
+                                  downloading = false;
+                                  progress = 0;
+                                  clearVideoInfo(youtubeVideo);
+                                });
+                              }
                             },
                             height: 40,
                             color: Colors.red,
@@ -322,24 +339,37 @@ class _YoutubePageState extends State<YoutubePage> {
                           ),
                           MaterialButton(
                             onPressed: () async {
-                              setState(() {preparing = true;});
-                              channel.invokeMethod('downloadAudio');
-                              setState(() { 
-                                preparing = false;
-                                downloading = true; 
-                                progress = 0; 
-                              });
-                              await downloadProgress((sp) {
-                                setState(() {
-                                  progress = sp;
+                              try {
+                                setState(() {preparing = true;});
+                                channel.invokeMethod('downloadAudio');
+                                setState(() { 
+                                  preparing = false;
+                                  downloading = true; 
+                                  progress = 0; 
                                 });
-                              },);
-                              // final message = await saveAudio(path!);
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Saved to Music/SocialDownloader"),duration: Duration(seconds: 5),));
-                              setState(() {
-                                downloading = false;
-                                clearVideoInfo(youtubeVideo);
-                              });
+                                await downloadProgress((sp) {
+                                  setState(() {
+                                    progress = sp;
+                                  });
+                                },);
+                                // final message = await saveAudio(path!);
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the audio saved to Downlaods"),duration: Duration(seconds: 5),));
+                                setState(() {
+                                  downloading = false;
+                                  clearVideoInfo(youtubeVideo);
+                                });
+                              } on Exception catch (e) {
+                                String msg = "Unexpected error: $e";
+                                if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
+                                }
+                                setState(() {
+                                  preparing = false;
+                                  downloading = false;
+                                  progress = 0;
+                                  clearVideoInfo(youtubeVideo);
+                                });
+                              }
                             },
                             height: 40,
                             color: Colors.blue,
