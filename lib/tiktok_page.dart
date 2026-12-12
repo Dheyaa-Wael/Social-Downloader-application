@@ -36,7 +36,7 @@ Future<void> downloadProgress(Function(double) onReceive) async {
     var state = res["status"];
     onReceive(progress);
     if (state["state"] == 'completed' || state["state"] == 'error') break;
-    Future.delayed(Duration(seconds: 1));
+    Future.delayed(Duration(milliseconds: 50));
   }
 }
 
@@ -120,7 +120,11 @@ class _TiktokPageState extends State<TiktokPage> {
                           tiktokVideo["duration"] = videoInfo["duration_string"];
                           tiktokVideo["views"] = videoInfo["views"];
                           tiktokVideo["likes"] = videoInfo["likes"];
-                          tiktokVideo["thumbnail"] = videoInfo["thumbnail"];
+                          if (videoInfo["thumbnail"] == null) {
+                            tiktokVideo["thumbnail"] = "https://imgs.search.brave.com/D8CjFquzXR9MWJDrmdWhpdmtEMMvXKipiWBlahTow7o/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9jZG4u/cGl4YWJheS5jb20v/cGhvdG8vMjAyMC8w/Ny8xMC8wOC8zOS90/aWt0b2stNTM5MDA1/NV8xMjgwLmpwZw";
+                          } else {
+                            tiktokVideo["thumbnail"] = videoInfo["thumbnail"];
+                          }
                           setState(() {
                             gettinginfo = false;
                             hasInfo = true;
@@ -193,24 +197,37 @@ class _TiktokPageState extends State<TiktokPage> {
                         if (!downloading && !preparing && hasInfo) ...[
                           MaterialButton(
                             onPressed: () async {
-                              setState(() {preparing = true;});
-                              channel.invokeMethod('downloadVideo', {'resolution': 1440});
-                              setState(() {
-                                preparing = false; 
-                                downloading = true; 
-                                progress = 0;
-                              });
-                              await downloadProgress((sp) {
+                              try {
+                                setState(() {preparing = true;});
+                                channel.invokeMethod('downloadVideo', {'resolution': 1440});
                                 setState(() {
-                                  progress = sp;
+                                  preparing = false; 
+                                  downloading = true; 
+                                  progress = 0;
                                 });
-                              },);
-                              // final message = await saveVideo(path!);
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the video Saved to Gallery"),duration: Duration(seconds: 5),));
-                              setState(() {
-                                downloading = false;
-                                clearVideoInfo(tiktokVideo);
-                              });
+                                await downloadProgress((sp) {
+                                  setState(() {
+                                    progress = sp;
+                                  });
+                                },);
+                                // final message = await saveVideo(path!);
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the video Saved to Downloads"),duration: Duration(seconds: 5),));
+                                setState(() {
+                                  downloading = false;
+                                  clearVideoInfo(tiktokVideo);
+                                });
+                              } on Exception catch (e) {
+                                String msg = "Unexpected error: $e";
+                                if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
+                                }
+                                setState(() {
+                                  preparing = false;
+                                  downloading = false;
+                                  progress = 0;
+                                  clearVideoInfo(tiktokVideo);
+                                });
+                              }
                             },
                             height: 40,
                             color: Colors.red,
@@ -220,24 +237,37 @@ class _TiktokPageState extends State<TiktokPage> {
                           ),
                           MaterialButton(
                             onPressed: () async {
-                              setState(() {preparing = true;});
-                              channel.invokeMethod('downloadAudio');
-                              setState(() { 
-                                preparing = false;
-                                downloading = true; 
-                                progress = 0;
-                              });
-                              await downloadProgress((sp) {
-                                setState(() {
-                                  progress = sp;
+                              try {
+                                setState(() {preparing = true;});
+                                channel.invokeMethod('downloadAudio');
+                                setState(() { 
+                                  preparing = false;
+                                  downloading = true; 
+                                  progress = 0;
                                 });
-                              },);
-                              // final message = await saveAudio(path!);
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Saved to Music/SocialDownloader"),duration: Duration(seconds: 5),));
-                              setState(() {
-                                downloading = false;
-                                clearVideoInfo(tiktokVideo);
-                              });
+                                await downloadProgress((sp) {
+                                  setState(() {
+                                    progress = sp;
+                                  });
+                                },);
+                                // final message = await saveAudio(path!);
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the audio saved to Downloads"),duration: Duration(seconds: 5),));
+                                setState(() {
+                                  downloading = false;
+                                  clearVideoInfo(tiktokVideo);
+                                });
+                              } on Exception catch (e) {
+                                String msg = "Unexpected error: $e";
+                                if (mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
+                                }
+                                setState(() {
+                                  preparing = false;
+                                  downloading = false;
+                                  progress = 0;
+                                  clearVideoInfo(tiktokVideo);
+                                });
+                              }
                             },
                             height: 40,
                             color: Colors.blue,
