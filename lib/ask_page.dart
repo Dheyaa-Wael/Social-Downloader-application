@@ -1,0 +1,17 @@
+import 'package:flutter/material.dart';
+import 'video_page.dart';
+
+class AskPage extends StatelessWidget {
+  const AskPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const VideoPage(
+      title: 'Ask',
+      buttonText: 'Ask',
+      icon: Icons.message,
+      prompt: 'Answer the question using only this video. Reply in the language of the question. If the video does not contain the answer, say so.',
+      needsQuestion: true,
+    );
+  }
+}

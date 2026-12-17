@@ -68,7 +68,7 @@ Future<void> downloadProgress(Function(double) onReceive) async {
     var state = res["status"];
     onReceive(progress);
     if (state["state"] == 'completed' || state["state"] == 'error') break;
-    Future.delayed(Duration(milliseconds: 50));
+    Future.delayed(Duration(milliseconds: 500));
   }
 }
 
@@ -300,18 +300,23 @@ class _YoutubePageState extends State<YoutubePage> {
                           MaterialButton(
                             onPressed: () async {
                               try{
-                                setState(() {preparing = true;});
-                                channel.invokeMethod('downloadVideo', {'resolution': selectedResolution});
+                                setState(() {
+                                  preparing = true;
+                                  progress = 0;
+                                });
+                                final download = channel.invokeMethod('downloadVideo', {'resolution': selectedResolution});
+                                await Future.wait([
+                                  download,
+                                  downloadProgress((sp) {
+                                    setState(() {
+                                      progress = sp;
+                                    });
+                                  },),
+                                ]);
                                 setState(() {
                                   preparing = false; 
                                   downloading = true; 
-                                  progress = 0; 
                                 });
-                                await downloadProgress((sp) {
-                                  setState(() {
-                                    progress = sp;
-                                  });
-                                },);
                                 // final message = await saveVideo(path!);
                                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the video Saved to Downloads"),duration: Duration(seconds: 5),));
                                 setState(() {
@@ -340,18 +345,20 @@ class _YoutubePageState extends State<YoutubePage> {
                           MaterialButton(
                             onPressed: () async {
                               try {
-                                setState(() {preparing = true;});
-                                channel.invokeMethod('downloadAudio');
+                                setState(() {preparing = true;progress = 0;});
+                                final download = channel.invokeMethod('downloadAudio');
+                                await Future.wait([
+                                  download,
+                                  downloadProgress((sp) {
+                                    setState(() {
+                                      progress = sp;
+                                    });
+                                  },),
+                                ]);
                                 setState(() { 
                                   preparing = false;
                                   downloading = true; 
-                                  progress = 0; 
                                 });
-                                await downloadProgress((sp) {
-                                  setState(() {
-                                    progress = sp;
-                                  });
-                                },);
                                 // final message = await saveAudio(path!);
                                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the audio saved to Downlaods"),duration: Duration(seconds: 5),));
                                 setState(() {
@@ -383,7 +390,7 @@ class _YoutubePageState extends State<YoutubePage> {
                     SizedBox(height: 10,),
                     if (downloading || preparing) ...[
                       LinearProgressIndicator(value: progress ),
-                      Text('${(progress * 100).toStringAsFixed(0)}%'),
+                      Text('${(progress * 100).toStringAsFixed(0)}%')
                     ],
                     SizedBox(height: 10,)
                   ],
