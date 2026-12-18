@@ -37,7 +37,7 @@ Future<void> downloadProgress(Function(double) onReceive) async {
     var state = res["status"];
     onReceive(progress);
     if (state["state"] == 'completed' || state["state"] == 'error') break;
-    Future.delayed(Duration(milliseconds: 50));
+    Future.delayed(Duration(milliseconds: 500));
   }
 }
 
@@ -62,7 +62,6 @@ class InstagramPage extends StatefulWidget {
 class _InstagramPageState extends State<InstagramPage> {
   GlobalKey<FormState> formstate = GlobalKey();
   bool downloading = false;
-  bool preparing = false;
   bool gettinginfo = false;
   double progress = 0;
   @override
@@ -121,6 +120,7 @@ class _InstagramPageState extends State<InstagramPage> {
                     onPressed: () async {
                       if (formstate.currentState!.validate()) {
                         formstate.currentState!.save();
+                        FocusScope.of(context).unfocus();
                         try {
                           setState(() {
                             gettinginfo = true;
@@ -203,27 +203,26 @@ class _InstagramPageState extends State<InstagramPage> {
                       "${instagramVideo["likes"]} Likes",
                       style: TextStyle(fontSize: 22),
                     ),
-                    preparing? CircularProgressIndicator()
-                        : (!downloading && !preparing && hasInfo)?
-                          Row(
+                    downloading? SizedBox() : Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        if (!downloading && !preparing && hasInfo) ...[
+                        if (!downloading && hasInfo) ...[
                           MaterialButton(
                             onPressed: () async {
                               try {
-                                setState(() {preparing = true;});
-                                channel.invokeMethod('downloadVideo', {'resolution': 1440});
-                                setState(() {
-                                  preparing = false; 
-                                  downloading = true; 
-                                  progress = 0; 
-                                });
-                                await downloadProgress((sp) {
-                                  setState(() {
-                                    progress = sp;
-                                  });
-                                },);
+                                setState(() {downloading = true;progress = 0;});
+                                final downloadFuture = channel.invokeMethod('downloadVideo', {'resolution': 1440});
+                                final results = await Future.wait([
+                                  downloadFuture,
+                                  downloadProgress((sp) {
+                                    setState(() {
+                                      progress = sp;
+                                    });
+                                  },),
+                                ]);
+                                final download = results[0] as Map?;
+                                final filePath = download?['file_path'] as String?;
+                                await channel.invokeMethod('scanMedia',{'path': filePath},);
                                 // final message = await saveVideo(path!);
                                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the video Saved to Downloads"),duration: Duration(seconds: 5),));
                                 setState(() {
@@ -236,7 +235,6 @@ class _InstagramPageState extends State<InstagramPage> {
                                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
                                 }
                                 setState(() {
-                                  preparing = false;
                                   downloading = false;
                                   progress = 0;
                                   clearVideoInfo(tiktokVideo);
@@ -252,18 +250,19 @@ class _InstagramPageState extends State<InstagramPage> {
                           MaterialButton(
                             onPressed: () async {
                               try {
-                                setState(() {preparing = true;});
-                                channel.invokeMethod('downloadAudio');
-                                setState(() { 
-                                  preparing = false;
-                                  downloading = true; 
-                                  progress = 0;
-                                });
-                                await downloadProgress((sp) {
-                                  setState(() {
-                                    progress = sp;
-                                  });
-                                },);
+                                setState(() {downloading = true;progress = 0;});
+                                final downloadFuture = channel.invokeMethod('downloadAudio');
+                                final results = await Future.wait([
+                                  downloadFuture,
+                                  downloadProgress((sp) {
+                                    setState(() {
+                                      progress = sp;
+                                    });
+                                  },),
+                                ]);
+                                final download = results[0] as Map?;
+                                final filePath = download?['file_path'] as String?;
+                                await channel.invokeMethod('scanMedia',{'path': filePath},);
                                 // final message = await saveAudio(path!);
                                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the audio saved to Downloads"),duration: Duration(seconds: 5),));
                                 setState(() {
@@ -276,7 +275,6 @@ class _InstagramPageState extends State<InstagramPage> {
                                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
                                 }
                                 setState(() {
-                                  preparing = false;
                                   downloading = false;
                                   progress = 0;
                                   clearVideoInfo(instagramVideo);
@@ -291,7 +289,7 @@ class _InstagramPageState extends State<InstagramPage> {
                           ),
                         ]
                       ],
-                    ) : SizedBox(),
+                    ),
                     SizedBox(height: 10),
                     if (downloading) ...[
                       LinearProgressIndicator(value: progress),

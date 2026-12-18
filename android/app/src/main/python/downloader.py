@@ -3,6 +3,9 @@ from pathlib import Path
 from yt_dlp import YoutubeDL
 from urllib.parse import urlparse
 from yt_dlp.utils import DownloadError
+import random
+import string
+from com.chaquo.python import Python # type: ignore
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -70,7 +73,16 @@ class MediaContent:
 
     def progress_hook(self,d):
         if d['status'] == 'downloading':
-            self.progress = (float(d['downloaded_bytes'])/float(d['total_bytes']))
+            total = float(d.get('total_bytes') or 0)
+            downloaded = float(d.get('downloaded_bytes'))
+            if total > 0:
+                self.progress = (downloaded / total)
+            elif d.get("fragment_count"):
+                frag_index = d.get('fragment_index') or 0
+                frag_count = d.get('fragment_count')
+                self.progress = (frag_index/frag_count) if frag_count > 0 else 0
+            else:
+                self.progress = -1
         elif d['status'] == 'finished':
             print('finished')
 
@@ -150,47 +162,55 @@ class MediaContent:
                 self.viewers = info.get("view_count")
                 self.like_count = info.get("like_count")
                 self.thumbnail = info.get("thumbnail")
+                audio_formats = [f for f in info["formats"] if f.get("vcodec") == "none" and f.get("acodec") != "none"]
+                best_audio = max(audio_formats, key=lambda f: (f.get('abr') or 0, f.get('tbr') or 0))
+                best_audio_size = best_audio.get("filesize") or 0
                 formats = info.get('formats', [])
                 for f in formats:
                     format_size = f.get("filesize") or 0
                     format_note = f.get("format_note")
-                    if format_note == "2160p" or format_note == "2160p60":
+                    if format_note == "2160p" or format_note == "2160p60" or format_note == "2160p50":
                         self.formats_list["2160"] = True
-                        self.size_list["2160_size"] = round(format_size / 1000000)
-                    if format_note == "1440p" or format_note == "1440p60":
+                        self.size_list["2160_size"] = round((format_size + best_audio_size) / 1000000)
+                    if format_note == "1440p" or format_note == "1440p60" or format_note == "1440p50":
                         self.formats_list["1440"] = True
-                        self.size_list["1440_size"] = round(format_size / 1000000)
-                    if format_note == "1080p" or format_note == "1080p60":
+                        self.size_list["1440_size"] = round((format_size + best_audio_size) / 1000000)
+                    if format_note == "1080p" or format_note == "1080p60" or format_note == "1080p50":
                         self.formats_list["1080"] = True
-                        self.size_list["1080_size"] = round(format_size / 1000000)
-                    if format_note == "720p" or format_note == "720p60":
+                        self.size_list["1080_size"] = round((format_size + best_audio_size) / 1000000)
+                    if format_note == "720p" or format_note == "720p60" or format_note == "720p50":
                         self.formats_list["720"] = True
-                        self.size_list["720_size"] = round(format_size / 1000000)
+                        self.size_list["720_size"] = round((format_size + best_audio_size) / 1000000)
                     if format_note == "480p":
                         self.formats_list["480"] = True
-                        self.size_list["480_size"] = round(format_size / 1000000)
+                        self.size_list["480_size"] = round((format_size + best_audio_size) / 1000000)
                     if format_note == "360p":
                         self.formats_list["360"] = True
-                        self.size_list["360_size"] = round(format_size / 1000000)
+                        self.size_list["360_size"] = round((format_size + best_audio_size) / 1000000)
                     if format_note == "240p":
                         self.formats_list["240"] = True
-                        self.size_list["240_size"] = round(format_size / 1000000)
+                        self.size_list["240_size"] = round((format_size + best_audio_size) / 1000000)
                     if format_note == "144p":
                         self.formats_list["144"] = True
-                        self.size_list["144_size"] = round(format_size / 1000000)
+                        self.size_list["144_size"] = round((format_size + best_audio_size) / 1000000)
         else:
             print("Valid URL, but no video could be found or the site isn't supported")
             raise ValueError("Valid URL, but no video could be found or the site isn't supported")
     
     def download_video(self,resolution):
+        context = Python.getPlatform().getApplication()
+        cache = context.getCacheDir().getAbsolutePath()
+        random_string = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
         ydl_opts = {
+            'paths': {'home': str(self.folder), 'temp': cache},
             'format': f'bestvideo[height<={resolution}]+bestaudio/best',
             'merge_output_format': 'mp4',
             'ffmpeg_location': get_ffmpeg_location(),
-            'outtmpl': str(self.folder / '%(title)s.%(ext)s'),
+            'outtmpl': str(self.folder / f'%(title)s_{random_string}.%(ext)s'),
             'progress_hooks' : [self.progress_hook],
-            "windowsfilenames": True,
-            "trim_file_name": 200,
+            'windowsfilenames': True,
+            'trim_file_name': 200,
+            'updatetime': False,
         }
         if is_supported_url(self.URL):
             try:
@@ -199,11 +219,13 @@ class MediaContent:
                     self.filename = Path(ydl.prepare_filename(info)).with_suffix(".mp4")
             except Exception as e:
                 print(f"Error occurred while downloading video: {e}")
+                raise
         else:
             print("Valid URL, but no video could be found or the site isn't supported.")
             raise ValueError("URL not supported or no video found")
 
     def download_audio(self):
+        random_string = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
         ydl_opts = {
             'format': 'm4a/bestaudio/best',
             'postprocessors': [{
@@ -212,10 +234,11 @@ class MediaContent:
                 'preferredquality': '0',
             }],
             'ffmpeg_location': get_ffmpeg_location(),
-            'outtmpl': str(self.folder / '%(title)s.%(ext)s'),
+            'outtmpl': str(self.folder / f'%(title)s_{random_string}.%(ext)s'),
             'progress_hooks' : [self.progress_hook],
             "windowsfilenames": True,
             "trim_file_name": 200,
+            'updatetime': False,
         }
         if is_supported_url(self.URL):
             try:
@@ -224,6 +247,7 @@ class MediaContent:
                     self.filename = Path(ydl.prepare_filename(info)).with_suffix(".mp3")
             except Exception as e:
                 print(f"Error occurred while downloading audio: {e}")
+                raise
         else:
             print("Valid URL, but no audio could be found or the site isn't supported.")
             raise ValueError("URL not supported or no audio found")
@@ -238,6 +262,10 @@ download_status = {
 
 def get_content_info(url: str,folder):
     content.reset_info()
+    context = Python.getPlatform().getApplication()
+    cache = context.getCacheDir().getAbsolutePath()
+    os.environ["TMPDIR"] = cache
+    os.chdir(cache)
     download_status.update(downloaded=False, state="idle", message="there is no download yet")
     content.URL = url
     content.folder = Path(folder)
@@ -272,8 +300,14 @@ def download_video(resolution: int):
         download_status["downloaded"] = True
         download_status["state"] = "completed"
         download_status["message"] = f"Video downloaded at {resolution}p"
-        return {"download" : "Video downloaded at {resolution}p as mp4"}
+        return {
+            "download": f"Video downloaded at {resolution}p as mp4",
+            "file_path": str(content.filename)
+        }
     except (ValueError, DownloadError) as e:
+        download_status["downloaded"] = False
+        download_status["state"] = "error"
+        download_status["message"] = str(e)
         raise ValueError(f"Could not download: {e}")
 
 def get_progress():
@@ -290,6 +324,12 @@ def download_audio():
         download_status["downloaded"] = True
         download_status["state"] = "completed"
         download_status["message"] = f"Audio downloaded as mp3"
-        return {"download": "Audio downloaded as mp3"}
+        return {
+            "download": "Audio downloaded as mp3",
+            "file_path": str(content.filename)
+        }
     except (ValueError, DownloadError) as e:
+        download_status["downloaded"] = False
+        download_status["state"] = "error"
+        download_status["message"] = str(e)
         raise ValueError(f"Could not download: {e}")

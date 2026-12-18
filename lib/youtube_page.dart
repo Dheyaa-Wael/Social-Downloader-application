@@ -68,7 +68,7 @@ Future<void> downloadProgress(Function(double) onReceive) async {
     var state = res["status"];
     onReceive(progress);
     if (state["state"] == 'completed' || state["state"] == 'error') break;
-    Future.delayed(Duration(milliseconds: 50));
+    Future.delayed(Duration(milliseconds: 500));
   }
 }
 
@@ -114,7 +114,6 @@ class _YoutubePageState extends State<YoutubePage> {
   GlobalKey<FormState> formstate = GlobalKey();
   bool downloading = false;
   double progress = 0;
-  bool preparing = false;
   bool gettinginfo = false;
   @override
   Widget build(BuildContext context) {
@@ -159,6 +158,7 @@ class _YoutubePageState extends State<YoutubePage> {
               onPressed: () async {
                 if (formstate.currentState!.validate()) {
                   formstate.currentState!.save();
+                  FocusScope.of(context).unfocus();
                   try {
                     setState(() {gettinginfo = true;});
                     final videoInfo = await channel.invokeMethod<Map>('getContentInfo', {
@@ -293,25 +293,29 @@ class _YoutubePageState extends State<YoutubePage> {
                         },
                       ),
                     ),
-                    preparing?SizedBox() : Row(
+                    downloading?SizedBox() : Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        if (!downloading && !preparing && hasInfo) ...[
+                        if (!downloading && hasInfo) ...[
                           MaterialButton(
                             onPressed: () async {
                               try{
-                                setState(() {preparing = true;});
-                                channel.invokeMethod('downloadVideo', {'resolution': selectedResolution});
                                 setState(() {
-                                  preparing = false; 
-                                  downloading = true; 
-                                  progress = 0; 
+                                  downloading = true;
+                                  progress = 0;
                                 });
-                                await downloadProgress((sp) {
-                                  setState(() {
-                                    progress = sp;
-                                  });
-                                },);
+                                final downloadFuture = channel.invokeMethod('downloadVideo', {'resolution': selectedResolution});
+                                final results = await Future.wait([
+                                  downloadFuture,
+                                  downloadProgress((sp) {
+                                    setState(() {
+                                      progress = sp;
+                                    });
+                                  },),
+                                ]);
+                                final download = results[0] as Map?;
+                                final filePath = download?['file_path'] as String?;
+                                await channel.invokeMethod('scanMedia',{'path': filePath},);
                                 // final message = await saveVideo(path!);
                                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the video Saved to Downloads"),duration: Duration(seconds: 5),));
                                 setState(() {
@@ -324,7 +328,6 @@ class _YoutubePageState extends State<YoutubePage> {
                                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
                                 }
                                 setState(() {
-                                  preparing = false;
                                   downloading = false;
                                   progress = 0;
                                   clearVideoInfo(youtubeVideo);
@@ -340,18 +343,19 @@ class _YoutubePageState extends State<YoutubePage> {
                           MaterialButton(
                             onPressed: () async {
                               try {
-                                setState(() {preparing = true;});
-                                channel.invokeMethod('downloadAudio');
-                                setState(() { 
-                                  preparing = false;
-                                  downloading = true; 
-                                  progress = 0; 
-                                });
-                                await downloadProgress((sp) {
-                                  setState(() {
-                                    progress = sp;
-                                  });
-                                },);
+                                setState(() {downloading = true;progress = 0;});
+                                final downloadFuture = channel.invokeMethod('downloadAudio');
+                                final results = await Future.wait([
+                                  downloadFuture,
+                                  downloadProgress((sp) {
+                                    setState(() {
+                                      progress = sp;
+                                    });
+                                  },),
+                                ]);
+                                final download = results[0] as Map?;
+                                final filePath = download?['file_path'] as String?;
+                                await channel.invokeMethod('scanMedia',{'path': filePath},);
                                 // final message = await saveAudio(path!);
                                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the audio saved to Downlaods"),duration: Duration(seconds: 5),));
                                 setState(() {
@@ -364,7 +368,6 @@ class _YoutubePageState extends State<YoutubePage> {
                                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
                                 }
                                 setState(() {
-                                  preparing = false;
                                   downloading = false;
                                   progress = 0;
                                   clearVideoInfo(youtubeVideo);
@@ -381,9 +384,9 @@ class _YoutubePageState extends State<YoutubePage> {
                       ],
                     ),
                     SizedBox(height: 10,),
-                    if (downloading || preparing) ...[
+                    if (downloading) ...[
                       LinearProgressIndicator(value: progress ),
-                      Text('${(progress * 100).toStringAsFixed(0)}%'),
+                      Text('${(progress * 100).toStringAsFixed(0)}%')
                     ],
                     SizedBox(height: 10,)
                   ],
