@@ -1,16 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:social_downloader/main.dart';
+import 'package:social_downloader/download_page.dart';
 
-Map tiktokVideo = {
-  "url": "",
-  "channel": "Tiktok account",
-  "title": "video title",
-  "duration": "00:00",
-  "views": "0",
-  "likes": "0",
-  "thumbnail": "https://imgs.search.brave.com/D8CjFquzXR9MWJDrmdWhpdmtEMMvXKipiWBlahTow7o/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9jZG4u/cGl4YWJheS5jb20v/cGhvdG8vMjAyMC8w/Ny8xMC8wOC8zOS90/aWt0b2stNTM5MDA1/NV8xMjgwLmpwZw",
-};
-bool hasInfo = false;
+Content tiktok = Content();
 
 bool isTiktokURL(String url) {
   Uri? uri = Uri.tryParse(url.trim());
@@ -29,28 +21,6 @@ bool isTiktokURL(String url) {
   }
 }
 
-Future<void> downloadProgress(Function(double) onReceive) async {
-  while (true) {
-    final res = await channel.invokeMethod<Map>('getProgress');
-    double progress = res!["progress"].toDouble();
-    var state = res["status"];
-    onReceive(progress);
-    if (state["state"] == 'completed' || state["state"] == 'error') break;
-    Future.delayed(Duration(milliseconds: 500));
-  }
-}
-
-void clearVideoInfo(Map tiktokVideo) {
-  tiktokVideo["url"] = "";
-  tiktokVideo["channel"] = "Tiktok account";
-  tiktokVideo["title"] = "video title";
-  tiktokVideo["duration"] = "00:00";
-  tiktokVideo["views"] = "0";
-  tiktokVideo["likes"] = "0";
-  tiktokVideo["thumbnail"] = "https://imgs.search.brave.com/D8CjFquzXR9MWJDrmdWhpdmtEMMvXKipiWBlahTow7o/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9jZG4u/cGl4YWJheS5jb20v/cGhvdG8vMjAyMC8w/Ny8xMC8wOC8zOS90/aWt0b2stNTM5MDA1/NV8xMjgwLmpwZw";
-  hasInfo = false;
-}
-
 class TiktokPage extends StatefulWidget {
   const TiktokPage({super.key});
 
@@ -62,6 +32,7 @@ class _TiktokPageState extends State<TiktokPage> {
   GlobalKey<FormState> formstate = GlobalKey();
   bool downloading = false;
   bool gettinginfo = false;
+  bool hasInfo = false;
   double progress = 0;
   @override
   Widget build(BuildContext context) {
@@ -89,7 +60,7 @@ class _TiktokPageState extends State<TiktokPage> {
                   return null;
                 },
                 onSaved: (value) {
-                  tiktokVideo["url"] = value;
+                  tiktok.url = value;
                 },
                 decoration: InputDecoration(
                   label: Text("tiktok URL"),
@@ -112,19 +83,10 @@ class _TiktokPageState extends State<TiktokPage> {
                             gettinginfo = true;
                           });
                           final videoInfo = await channel.invokeMethod<Map>('getContentInfo', {
-                            'url': tiktokVideo["url"],
+                            'url': tiktok.url,
                             'folder': '/storage/emulated/0/Download',
                           });
-                          tiktokVideo["channel"] = videoInfo!["channel"];
-                          tiktokVideo["title"] = videoInfo["title"];
-                          tiktokVideo["duration"] = videoInfo["duration_string"];
-                          tiktokVideo["views"] = videoInfo["views"];
-                          tiktokVideo["likes"] = videoInfo["likes"];
-                          if (videoInfo["thumbnail"] == null) {
-                            tiktokVideo["thumbnail"] = "https://imgs.search.brave.com/D8CjFquzXR9MWJDrmdWhpdmtEMMvXKipiWBlahTow7o/rs:fit:500:0:1:0/g:ce/aHR0cHM6Ly9jZG4u/cGl4YWJheS5jb20v/cGhvdG8vMjAyMC8w/Ny8xMC8wOC8zOS90/aWt0b2stNTM5MDA1/NV8xMjgwLmpwZw";
-                          } else {
-                            tiktokVideo["thumbnail"] = videoInfo["thumbnail"];
-                          }
+                          tiktok.setContentInfo(videoInfo);
                           setState(() {
                             gettinginfo = false;
                             hasInfo = true;
@@ -167,26 +129,26 @@ class _TiktokPageState extends State<TiktokPage> {
                   children: [
                     ClipRRect(
                       borderRadius: BorderRadiusGeometry.circular(10),
-                      child: Image.network(tiktokVideo["thumbnail"]),
+                      child: Image.network(tiktok.thumbnail!),
                     ),
                     Text(
-                      "${tiktokVideo["title"]}",
+                      "${tiktok.title}",
                       style: TextStyle(fontSize: 22),
                     ),
                     Text(
-                      "${tiktokVideo["channel"]}",
+                      "${tiktok.contentChannel}",
                       style: TextStyle(fontSize: 22),
                     ),
                     Text(
-                      "${tiktokVideo["duration"]}",
+                      "${tiktok.duration}",
                       style: TextStyle(fontSize: 22),
                     ),
                     Text(
-                      "${tiktokVideo["views"]} View",
+                      "${tiktok.views} View",
                       style: TextStyle(fontSize: 22),
                     ),
                     Text(
-                      "${tiktokVideo["likes"]} Likes",
+                      "${tiktok.likes} Likes",
                       style: TextStyle(fontSize: 22),
                     ),
                     downloading? SizedBox() : Row(
@@ -200,7 +162,7 @@ class _TiktokPageState extends State<TiktokPage> {
                                 final downloadFuture = channel.invokeMethod('downloadVideo', {'resolution': 1440});
                                 final results = await Future.wait([
                                   downloadFuture,
-                                  downloadProgress((sp) {
+                                  tiktok.downloadProgress((sp) {
                                     setState(() {
                                       progress = sp;
                                     });
@@ -213,7 +175,7 @@ class _TiktokPageState extends State<TiktokPage> {
                                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the video Saved to Downloads"),duration: Duration(seconds: 5),));
                                 setState(() {
                                   downloading = false;
-                                  clearVideoInfo(tiktokVideo);
+                                  tiktok.clearContentInfo();
                                 });
                               } on Exception catch (e) {
                                 String msg = "Unexpected error: $e";
@@ -223,7 +185,7 @@ class _TiktokPageState extends State<TiktokPage> {
                                 setState(() {
                                   downloading = false;
                                   progress = 0;
-                                  clearVideoInfo(tiktokVideo);
+                                  tiktok.clearContentInfo();
                                 });
                               }
                             },
@@ -240,7 +202,7 @@ class _TiktokPageState extends State<TiktokPage> {
                                 final downloadFuture = channel.invokeMethod('downloadAudio');
                                 final results = await Future.wait([
                                   downloadFuture,
-                                  downloadProgress((sp) {
+                                  tiktok.downloadProgress((sp) {
                                     setState(() {
                                       progress = sp;
                                     });
@@ -253,7 +215,7 @@ class _TiktokPageState extends State<TiktokPage> {
                                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the audio saved to Downloads"),duration: Duration(seconds: 5),));
                                 setState(() {
                                   downloading = false;
-                                  clearVideoInfo(tiktokVideo);
+                                  tiktok.clearContentInfo();
                                 });
                               } on Exception catch (e) {
                                 String msg = "Unexpected error: $e";
@@ -263,7 +225,7 @@ class _TiktokPageState extends State<TiktokPage> {
                                 setState(() {
                                   downloading = false;
                                   progress = 0;
-                                  clearVideoInfo(tiktokVideo);
+                                  tiktok.clearContentInfo();
                                 });
                               }
                             },

@@ -1,26 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:social_downloader/main.dart';
+import "package:social_downloader/download_page.dart";
 
-Map youtubeVideo = {
-  "url" : "",
-  "channel" : "youtube channel",
-  "title" : "video title",
-  "duration" : "00:00",
-  "views" : "0",
-  "likes" : "0",
-  "thumbnail" : "https://imgs.search.brave.com/h-EqhIljG8_RZjWto2cCXHy449iMQ5HFvwrLsZIBn04/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/YW5pbWF0cm9uLmNv/bS9ibG9nL3dwLWNv/bnRlbnQvdXBsb2Fk/cy8yMDIzLzAzL0Jl/c3QtWW91VHViZS1Q/cm9maWxlLVBpY3R1/cmUtdGl0bGUtaW1h/Z2UtMTAyNHg2ODMu/anBn",
-};
-bool hasInfo = false;
-Map<String,dynamic> formats = {
-    "2160" : false,
-    "1440" : false,
-    "1080" : false,
-    "720" : false,
-    "480" : false,
-    "360" : false,
-    "240" : false,
-    "144" : false,
-  };
 List<DropdownMenuItem<dynamic>> resolution = [
   DropdownMenuItem(value: 144,child: Text("144p"),),
   DropdownMenuItem(value: 240,child: Text("240p"),),
@@ -33,21 +14,8 @@ List<DropdownMenuItem<dynamic>> resolution = [
 ];
 List<DropdownMenuItem<dynamic>> availableResolution = [];
 int selectedResolution = 144;
-Map downloadState = {
-  "downloaded" : false,
-  "state": "idle",
-  "message": "No download in progress.",
-};
-Map videoSizes = {
-    "2160_size" : "0",
-    "1440_size" : "0",
-    "1080_size" : "0",
-    "720_size" : "0",
-    "480_size" : "0",
-    "360_size" : "0",
-    "240_size" : "0",
-    "144_size" : "0",
-};
+bool hasInfo = false;
+Content youtube = Content();
 
 bool isYoutubeURL(String url) {
   Uri? uri = Uri.tryParse(url.trim());
@@ -61,48 +29,6 @@ bool isYoutubeURL(String url) {
   }
 }
 
-Future<void> downloadProgress(Function(double) onReceive) async {
-  while (true) {
-    final res = await channel.invokeMethod<Map>('getProgress');
-    double progress = res!["progress"].toDouble();
-    var state = res["status"];
-    onReceive(progress);
-    if (state["state"] == 'completed' || state["state"] == 'error') break;
-    Future.delayed(Duration(milliseconds: 500));
-  }
-}
-
-void clearVideoInfo(Map youtubeVideo) {
-  youtubeVideo["url"] = "";
-  youtubeVideo["channel"] = "youtube channel";
-  youtubeVideo["title"] = "video title";
-  youtubeVideo["duration"] = "00:00";
-  youtubeVideo["views"] = "0";
-  youtubeVideo["likes"] = "0";
-  youtubeVideo["thumbnail"] = "https://imgs.search.brave.com/h-EqhIljG8_RZjWto2cCXHy449iMQ5HFvwrLsZIBn04/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/YW5pbWF0cm9uLmNv/bS9ibG9nL3dwLWNv/bnRlbnQvdXBsb2Fk/cy8yMDIzLzAzL0Jl/c3QtWW91VHViZS1Q/cm9maWxlLVBpY3R1/cmUtdGl0bGUtaW1h/Z2UtMTAyNHg2ODMu/anBn";
-  formats = {
-    "2160" : false,
-    "1440" : false,
-    "1080" : false,
-    "720" : false,
-    "480" : false,
-    "360" : false,
-    "240" : false,
-    "144" : false,
-  };
-  videoSizes = {
-    "2160_size" : "0",
-    "1440_size" : "0",
-    "1080_size" : "0",
-    "720_size" : "0",
-    "480_size" : "0",
-    "360_size" : "0",
-    "240_size" : "0",
-    "144_size" : "0",
-  };
-  hasInfo = false;
-}  
-
 class YoutubePage extends StatefulWidget {
   const YoutubePage({super.key});
 
@@ -115,6 +41,7 @@ class _YoutubePageState extends State<YoutubePage> {
   bool downloading = false;
   double progress = 0;
   bool gettinginfo = false;
+  bool hasInfo = false;
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -142,7 +69,7 @@ class _YoutubePageState extends State<YoutubePage> {
                   return null;
                 },
                 onSaved: (value) {
-                  youtubeVideo["url"] = value;
+                  youtube.url = value;
                 },
                 decoration: InputDecoration(
                   label: Text("YouTube URL"),
@@ -162,23 +89,12 @@ class _YoutubePageState extends State<YoutubePage> {
                   try {
                     setState(() {gettinginfo = true;});
                     final videoInfo = await channel.invokeMethod<Map>('getContentInfo', {
-                      'url': youtubeVideo["url"],
+                      'url': youtube.url,
                       'folder': '/storage/emulated/0/Download',
                     });
-                    youtubeVideo["channel"] = videoInfo!["channel"];
-                    youtubeVideo["title"] = videoInfo["title"];
-                    youtubeVideo["duration"] = videoInfo["duration_string"];
-                    youtubeVideo["views"] = videoInfo["views"];
-                    youtubeVideo["likes"] = videoInfo["likes"];
-                    if (videoInfo["thumbnail"] == null) {
-                      youtubeVideo["thumbnail"] = "https://imgs.search.brave.com/h-EqhIljG8_RZjWto2cCXHy449iMQ5HFvwrLsZIBn04/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/YW5pbWF0cm9uLmNv/bS9ibG9nL3dwLWNv/bnRlbnQvdXBsb2Fk/cy8yMDIzLzAzL0Jl/c3QtWW91VHViZS1Q/cm9maWxlLVBpY3R1/cmUtdGl0bGUtaW1h/Z2UtMTAyNHg2ODMu/anBn";
-                    } else {
-                      youtubeVideo["thumbnail"] = videoInfo["thumbnail"];
-                    }
-                    formats = Map<String, dynamic>.from(videoInfo["formats"]);
-                    videoSizes = (videoInfo["sizes"]);
+                    youtube.setContentInfo(videoInfo);
                     setState(() {
-                      availableResolution = resolution.where((element) => (formats[element.value.toString()] == true)).toList();
+                      availableResolution = resolution.where((element) => (youtube.formats[element.value.toString()] == true)).toList();
                       gettinginfo = false;
                       hasInfo = true;
                     });
@@ -219,18 +135,18 @@ class _YoutubePageState extends State<YoutubePage> {
                     Center(
                       child: ClipRRect(
                         borderRadius: BorderRadiusGeometry.circular(10),
-                        child: Image.network(youtubeVideo["thumbnail"]),
+                        child: Image.network(youtube.thumbnail!),
                       ),
                     ),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
-                        Text("Title: ${youtubeVideo["title"]}",style: TextStyle(fontSize: 22),),
-                        Text("Channel: ${youtubeVideo["channel"]}",style: TextStyle(fontSize: 22),),
-                        Text("Duration: ${youtubeVideo["duration"]}",style: TextStyle(fontSize: 22),),
-                        Text("Views: ${youtubeVideo["views"]}",style: TextStyle(fontSize: 22),),
-                        Text("Likes: ${youtubeVideo["likes"]}",style: TextStyle(fontSize: 22),),
+                        Text("Title: ${youtube.title}",style: TextStyle(fontSize: 22),),
+                        Text("Channel: ${youtube.contentChannel}",style: TextStyle(fontSize: 22),),
+                        Text("Duration: ${youtube.duration}",style: TextStyle(fontSize: 22),),
+                        Text("Views: ${youtube.views}",style: TextStyle(fontSize: 22),),
+                        Text("Likes: ${youtube.likes}",style: TextStyle(fontSize: 22),),
                       ]
                     ),
                     Column(
@@ -239,43 +155,43 @@ class _YoutubePageState extends State<YoutubePage> {
                         Text("Formats: ",style: TextStyle(color: Colors.blue,fontSize: 24),),
                         Row(children: [
                           Text("144p:     ",style: TextStyle(fontSize: 20),),
-                          formats["144"] ? Text("Available", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("Not available" , style: TextStyle(color: Colors.red,fontSize: 18),),
-                          formats["144"] ? Text("      ${videoSizes["144_size"]}  MB", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("")
+                          youtube.formats["144"] ? Text("Available", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("Not available" , style: TextStyle(color: Colors.red,fontSize: 18),),
+                          youtube.formats["144"] ? Text("      ${youtube.sizes["144_size"]}  MB", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("")
                         ],),
                         Row(children: [
                           Text("240p:     ",style: TextStyle(fontSize: 20),),
-                          formats["240"] ? Text("Available", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("Not available" , style: TextStyle(color: Colors.red,fontSize: 18),),
-                          formats["240"] ? Text("      ${videoSizes["240_size"]}  MB", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("")
+                          youtube.formats["240"] ? Text("Available", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("Not available" , style: TextStyle(color: Colors.red,fontSize: 18),),
+                          youtube.formats["240"] ? Text("      ${youtube.sizes["240_size"]}  MB", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("")
                         ],),
                         Row(children: [
                           Text("360p:     ",style: TextStyle(fontSize: 20),),
-                          formats["360"] ? Text("Available", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("Not available" , style: TextStyle(color: Colors.red,fontSize: 18),),
-                          formats["360"] ? Text("      ${videoSizes["360_size"]}  MB", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("")
+                          youtube.formats["360"] ? Text("Available", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("Not available" , style: TextStyle(color: Colors.red,fontSize: 18),),
+                          youtube.formats["360"] ? Text("      ${youtube.sizes["360_size"]}  MB", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("")
                         ],),
                         Row(children: [
                           Text("480p:     ",style: TextStyle(fontSize: 20),),
-                          formats["480"] ? Text("Available", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("Not available" , style: TextStyle(color: Colors.red,fontSize: 18),),
-                          formats["480"] ? Text("      ${videoSizes["480_size"]}  MB", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("")
+                          youtube.formats["480"] ? Text("Available", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("Not available" , style: TextStyle(color: Colors.red,fontSize: 18),),
+                          youtube.formats["480"] ? Text("      ${youtube.sizes["480_size"]}  MB", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("")
                         ],),
                         Row(children: [
                           Text("720p:     ",style: TextStyle(fontSize: 20),),
-                          formats["720"] ? Text("Available", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("Not available" , style: TextStyle(color: Colors.red,fontSize: 18),),
-                          formats["720"] ? Text("      ${videoSizes["720_size"]}  MB", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("")
+                          youtube.formats["720"] ? Text("Available", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("Not available" , style: TextStyle(color: Colors.red,fontSize: 18),),
+                          youtube.formats["720"] ? Text("      ${youtube.sizes["720_size"]}  MB", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("")
                         ],),
                         Row(children: [
                           Text("1080p:     ",style: TextStyle(fontSize: 20),),
-                          formats["1080"] ? Text("Available", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("Not available" , style: TextStyle(color: Colors.red,fontSize: 18),),
-                          formats["1080"] ? Text("      ${videoSizes["1080_size"]}  MB", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("")
+                          youtube.formats["1080"] ? Text("Available", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("Not available" , style: TextStyle(color: Colors.red,fontSize: 18),),
+                          youtube.formats["1080"] ? Text("      ${youtube.sizes["1080_size"]}  MB", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("")
                         ],),
                         Row(children: [
                           Text("1440p:     ",style: TextStyle(fontSize: 20),),
-                          formats["1440"] ? Text("Available", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("Not available" , style: TextStyle(color: Colors.red,fontSize: 18),),
-                          formats["1440"] ? Text("      ${videoSizes["1440_size"]}  MB", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("")
+                          youtube.formats["1440"] ? Text("Available", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("Not available" , style: TextStyle(color: Colors.red,fontSize: 18),),
+                          youtube.formats["1440"] ? Text("      ${youtube.sizes["1440_size"]}  MB", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("")
                         ],),
                         Row(children: [
                           Text("2160p:     ",style: TextStyle(fontSize: 20),),
-                          formats["2160"] ? Text("Available", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("Not available" , style: TextStyle(color: Colors.red,fontSize: 18),),
-                          formats["2160"] ? Text("      ${videoSizes["2160_size"]}  MB", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("")
+                          youtube.formats["2160"] ? Text("Available", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("Not available" , style: TextStyle(color: Colors.red,fontSize: 18),),
+                          youtube.formats["2160"] ? Text("      ${youtube.sizes["2160_size"]}  MB", style: TextStyle(color: Colors.green,fontSize: 18),) : Text("")
                         ],),
                       ],
                     ),
@@ -307,7 +223,7 @@ class _YoutubePageState extends State<YoutubePage> {
                                 final downloadFuture = channel.invokeMethod('downloadVideo', {'resolution': selectedResolution});
                                 final results = await Future.wait([
                                   downloadFuture,
-                                  downloadProgress((sp) {
+                                  youtube.downloadProgress((sp) {
                                     setState(() {
                                       progress = sp;
                                     });
@@ -320,7 +236,7 @@ class _YoutubePageState extends State<YoutubePage> {
                                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the video Saved to Downloads"),duration: Duration(seconds: 5),));
                                 setState(() {
                                   downloading = false;
-                                  clearVideoInfo(youtubeVideo);
+                                  youtube.clearContentInfo();
                                 });
                               } on Exception catch (e) {
                                 String msg = "Unexpected error: $e";
@@ -330,7 +246,7 @@ class _YoutubePageState extends State<YoutubePage> {
                                 setState(() {
                                   downloading = false;
                                   progress = 0;
-                                  clearVideoInfo(youtubeVideo);
+                                  youtube.clearContentInfo();
                                 });
                               }
                             },
@@ -347,7 +263,7 @@ class _YoutubePageState extends State<YoutubePage> {
                                 final downloadFuture = channel.invokeMethod('downloadAudio');
                                 final results = await Future.wait([
                                   downloadFuture,
-                                  downloadProgress((sp) {
+                                  youtube.downloadProgress((sp) {
                                     setState(() {
                                       progress = sp;
                                     });
@@ -360,7 +276,7 @@ class _YoutubePageState extends State<YoutubePage> {
                                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the audio saved to Downlaods"),duration: Duration(seconds: 5),));
                                 setState(() {
                                   downloading = false;
-                                  clearVideoInfo(youtubeVideo);
+                                  youtube.clearContentInfo();
                                 });
                               } on Exception catch (e) {
                                 String msg = "Unexpected error: $e";
@@ -370,7 +286,7 @@ class _YoutubePageState extends State<YoutubePage> {
                                 setState(() {
                                   downloading = false;
                                   progress = 0;
-                                  clearVideoInfo(youtubeVideo);
+                                  youtube.clearContentInfo();
                                 });
                               }
                             },
