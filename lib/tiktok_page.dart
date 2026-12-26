@@ -129,7 +129,7 @@ class _TiktokPageState extends State<TiktokPage> {
                   children: [
                     ClipRRect(
                       borderRadius: BorderRadiusGeometry.circular(10),
-                      child: Image.network(tiktok.thumbnail!),
+                      child: hasInfo?  Image.network(tiktok.thumbnail!) : Image.asset(tiktok.thumbnail!),
                     ),
                     Text(
                       "${tiktok.title}",
@@ -174,6 +174,7 @@ class _TiktokPageState extends State<TiktokPage> {
                                 // final message = await saveVideo(path!);
                                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the video Saved to Downloads"),duration: Duration(seconds: 5),));
                                 setState(() {
+                                  hasInfo = false;
                                   downloading = false;
                                   tiktok.clearContentInfo();
                                 });
@@ -183,6 +184,7 @@ class _TiktokPageState extends State<TiktokPage> {
                                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
                                 }
                                 setState(() {
+                                  hasInfo = false;
                                   downloading = false;
                                   progress = 0;
                                   tiktok.clearContentInfo();
@@ -214,6 +216,7 @@ class _TiktokPageState extends State<TiktokPage> {
                                 // final message = await saveAudio(path!);
                                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the audio saved to Downloads"),duration: Duration(seconds: 5),));
                                 setState(() {
+                                  hasInfo = false;
                                   downloading = false;
                                   tiktok.clearContentInfo();
                                 });
@@ -223,6 +226,7 @@ class _TiktokPageState extends State<TiktokPage> {
                                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
                                 }
                                 setState(() {
+                                  hasInfo = false;
                                   downloading = false;
                                   progress = 0;
                                   tiktok.clearContentInfo();

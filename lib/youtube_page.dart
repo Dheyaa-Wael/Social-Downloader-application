@@ -135,7 +135,7 @@ class _YoutubePageState extends State<YoutubePage> {
                     Center(
                       child: ClipRRect(
                         borderRadius: BorderRadiusGeometry.circular(10),
-                        child: Image.network(youtube.thumbnail!),
+                        child: hasInfo?  Image.network(youtube.thumbnail!) : Image.asset(youtube.thumbnail!),
                       ),
                     ),
                     Column(
@@ -235,6 +235,7 @@ class _YoutubePageState extends State<YoutubePage> {
                                 // final message = await saveVideo(path!);
                                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the video Saved to Downloads"),duration: Duration(seconds: 5),));
                                 setState(() {
+                                  hasInfo = false;
                                   downloading = false;
                                   youtube.clearContentInfo();
                                 });
@@ -244,6 +245,7 @@ class _YoutubePageState extends State<YoutubePage> {
                                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
                                 }
                                 setState(() {
+                                  hasInfo = false;
                                   downloading = false;
                                   progress = 0;
                                   youtube.clearContentInfo();
@@ -276,6 +278,7 @@ class _YoutubePageState extends State<YoutubePage> {
                                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the audio saved to Downlaods"),duration: Duration(seconds: 5),));
                                 setState(() {
                                   downloading = false;
+                                  hasInfo = false;
                                   youtube.clearContentInfo();
                                 });
                               } on Exception catch (e) {
@@ -286,6 +289,7 @@ class _YoutubePageState extends State<YoutubePage> {
                                 setState(() {
                                   downloading = false;
                                   progress = 0;
+                                  hasInfo = false;
                                   youtube.clearContentInfo();
                                 });
                               }

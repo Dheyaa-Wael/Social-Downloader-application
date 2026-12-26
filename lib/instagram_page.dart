@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:social_downloader/download_page.dart';
 import 'package:social_downloader/main.dart';
 
@@ -38,7 +37,7 @@ class _InstagramPageState extends State<InstagramPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Instagram Page", style: GoogleFonts.syne(fontSize: 25,color: Colors.white),),
+        title: Text("Instagram Page", style: TextStyle(fontSize: 25,color: Colors.white),),
         backgroundColor: Colors.transparent,
         iconTheme: IconThemeData(color: Colors.white),
         centerTitle: true,
@@ -142,7 +141,7 @@ class _InstagramPageState extends State<InstagramPage> {
                   children: [
                     ClipRRect(
                       borderRadius: BorderRadiusGeometry.circular(10),
-                      child: Image.network(instagram.thumbnail!),
+                      child: hasInfo?  Image.network(instagram.thumbnail!) : Image.asset(instagram.thumbnail!),
                     ),
                     Text(
                       "${instagram.title}",
@@ -187,6 +186,7 @@ class _InstagramPageState extends State<InstagramPage> {
                                 // final message = await saveVideo(path!);
                                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the video Saved to Downloads"),duration: Duration(seconds: 5),));
                                 setState(() {
+                                  hasInfo = false;
                                   downloading = false;
                                   instagram.clearContentInfo();
                                 });
@@ -196,6 +196,7 @@ class _InstagramPageState extends State<InstagramPage> {
                                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
                                 }
                                 setState(() {
+                                  hasInfo = false;
                                   downloading = false;
                                   progress = 0;
                                   instagram.clearContentInfo();
@@ -227,6 +228,7 @@ class _InstagramPageState extends State<InstagramPage> {
                                 // final message = await saveAudio(path!);
                                 ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the audio saved to Downloads"),duration: Duration(seconds: 5),));
                                 setState(() {
+                                  hasInfo = false;
                                   downloading = false;
                                   instagram.clearContentInfo();
                                 });
@@ -236,6 +238,7 @@ class _InstagramPageState extends State<InstagramPage> {
                                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
                                 }
                                 setState(() {
+                                  hasInfo = false;
                                   downloading = false;
                                   progress = 0;
                                   instagram.clearContentInfo();

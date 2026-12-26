@@ -5,10 +5,10 @@ class Content {
   String? url = "";
   String? contentChannel = "Channel";
   String? title = "video title";
-  String? duration = "00=00";
-  String? views = "0";
-  String? likes = "0";
-  String? thumbnail = "";
+  String? duration = "00:00";
+  int views = 0;
+  int likes = 0;
+  String? thumbnail = "assets/images/illustrations/empty_state_light.png";
 
   Map<String,dynamic> formats = {
     "2160" : false,
@@ -43,10 +43,10 @@ class Content {
     url = "";
     contentChannel = "Channel";
     title = "video title";
-    duration = "00=00";
-    views = "0";
-    likes = "0";
-    thumbnail = "";
+    duration = "00:00";
+    views = 0;
+    likes = 0;
+    thumbnail = "assets/images/illustrations/empty_state_light.png";
     formats = {
       "2160" : false,
       "1440" : false,
@@ -80,9 +80,9 @@ class Content {
     contentChannel = "Channel";
     title = "video title";
     duration = "00:00";
-    views = "0";
-    likes = "0";
-    thumbnail = "";
+    views = 0;
+    likes = 0;
+    thumbnail = "assets/images/illustrations/empty_state_light.png";
     formats = {
       "2160" : false,
       "1440" : false,
