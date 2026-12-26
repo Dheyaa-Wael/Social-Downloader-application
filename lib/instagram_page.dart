@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:social_downloader/download_page.dart';
 import 'package:social_downloader/main.dart';
 
@@ -36,50 +37,22 @@ class _InstagramPageState extends State<InstagramPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Instagram Page", style: TextStyle(fontSize: 25,color: Colors.white),),
-        backgroundColor: Colors.transparent,
-        iconTheme: IconThemeData(color: Colors.white),
-        centerTitle: true,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-              Color(0xFFf9ce34),
-              Color(0xFFee2a7b),
-              Color(0xFF6228d7),
-              ],
-            ),
-          ),
-        ),
+      appBar: PageAppBar(
+        pageIcon: "assets/images/brand-logos/instagram.svg",
+        pageName: "Instagram Page",
       ),
       body: Padding(
-        padding: const EdgeInsets.all(15),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         child: ListView(
           children: [
-            SizedBox(height: 30),
-            Form(
-              key: formstate,
-              child: TextFormField(
-                validator: (value) {
-                  if (value!.trim().isEmpty) {
-                    return "the field is empty";
-                  } else if (!isInstagramURL(value)) {
-                    return "Enter valid Instagram Link";
-                  }
-                  return null;
-                },
-                onSaved: (value) {
-                  instagram.url = value;
-                },
-                decoration: InputDecoration(
-                  label: Text("instagram URL"),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Form(
+                key: formstate,
+                child: ContentField(
+                  isValid: isInstagramURL,
+                  label: "Instagram URL",
+                )
               ),
             ),
             SizedBox(height: 30),

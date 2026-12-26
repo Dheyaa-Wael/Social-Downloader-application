@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:social_downloader/main.dart';
 import 'gemini_service.dart';
 
 /// Shared layout for the four AI pages.
@@ -16,7 +17,7 @@ class VideoPage extends StatefulWidget {
 
   final String title;
   final String buttonText;
-  final IconData icon;
+  final String icon;
   final String prompt;
   final bool needsQuestion;
   final TextDirection textDirection;
@@ -94,15 +95,13 @@ class _VideoPageState extends State<VideoPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title, style: const TextStyle(fontSize: 25)),
-        backgroundColor: Colors.amberAccent,
-        centerTitle: true,
+      appBar: PageAppBar(
+        pageIcon: widget.icon,
+        pageName: widget.title,
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Icon(widget.icon, size: 80),
           const SizedBox(height: 20),
           TextField(
             controller: _url,

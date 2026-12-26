@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:social_downloader/homepage_light.dart';
 import 'package:flutter/services.dart';
 
@@ -45,7 +46,7 @@ Map<String,dynamic> appColors = {
     ]
   }
 };
-String appTheme = "dark";
+String appTheme = "light";
 Color? getAppColor(String color) {
   return Color(int.parse("FF${color.substring(1)}",radix: 16));
 }
@@ -72,6 +73,54 @@ class MyApp extends StatelessWidget {
         )
       ),
       home: const HomePageLight(),
+    );
+  }
+}
+
+class PageAppBar extends StatelessWidget implements PreferredSizeWidget{
+  const PageAppBar({super.key,this.pageName,this.pageIcon});
+
+  final String? pageIcon;
+  final String? pageName;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBar(
+      automaticallyImplyLeading: false,
+      title: Row(
+        children: [
+          InkWell(
+            onTap: () {
+              Navigator.of(context).pop();
+            },
+            child: SvgPicture.asset(
+              "assets/icon/svg/arrow_left.svg",
+              height: 24,
+              width: 24,
+              colorFilter: ColorFilter.mode(getAppColor(appColors[appTheme]["text_primary"])!, BlendMode.srcIn),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: SvgPicture.asset(
+              pageIcon!,
+              height: 28,
+              width: 28,
+            ),
+          ),
+          Text(
+            pageName!,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight(700),
+              color: getAppColor(appColors[appTheme]["text_primary"])
+            ),
+          )
+        ],
+      ),
     );
   }
 }

@@ -35,46 +35,27 @@ class _YoutubePageState extends State<YoutubePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        title: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10,),
-          child: Row(
-            children: [
-              InkWell(
-                onTap: () {
-                  Navigator.of(context).pop();
-                },
-                child: SvgPicture.asset(
-                  "assets/icon/svg/arrow_left.svg",
-                  height: 24,
-                  width: 24,
-                  colorFilter: ColorFilter.mode(getAppColor(appColors[appTheme]["text_primary"])!, BlendMode.srcIn),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: SvgPicture.asset(
-                  "assets/images/brand-logos/youtube.svg",
-                  height: 28,
-                  width: 28,
-                ),
-              ),
-              Text(
-                "YouTube Page",
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight(700),
-                  color: getAppColor(appColors[appTheme]["text_primary"])
-                ),
-              )
-            ],
-          ),
-        ),
+      appBar: PageAppBar(
+        pageIcon: "assets/images/brand-logos/youtube.svg",
+        pageName: "YouTube Page",
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 20),
-        child: ListView(),
+        child: ListView(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Form(
+                child: ContentField(isValid: isYoutubeURL,label: "YouTube URL",)
+              ),
+            ),
+            ContentButton(
+              onPressed: () {
+                
+              },
+            )
+          ],
+        ),
       ),
     );
   }

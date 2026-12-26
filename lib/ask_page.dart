@@ -9,7 +9,7 @@ class AskPage extends StatelessWidget {
     return const VideoPage(
       title: 'Ask',
       buttonText: 'Ask',
-      icon: Icons.message,
+      icon: "assets/icon/svg/message_square.svg",
       prompt: 'Answer the question using only this video. Reply in the language of the question. If the video does not contain the answer, say so.',
       needsQuestion: true,
     );

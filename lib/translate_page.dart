@@ -9,7 +9,7 @@ class TranslatePage extends StatelessWidget {
     return const VideoPage(
       title: 'Translate',
       buttonText: 'Translate to Arabic',
-      icon: Icons.translate,
+      icon: "assets/icon/svg/languages.svg",
       prompt: 'Translate all speech in this video into Arabic. Write clear paragraphs. Return only the Arabic translation.',
       textDirection: TextDirection.rtl,
     );

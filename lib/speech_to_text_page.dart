@@ -9,7 +9,7 @@ class SpeechToTextPage extends StatelessWidget {
     return const VideoPage(
       title: 'Speech to Text',
       buttonText: 'Get text',
-      icon: Icons.description_outlined,
+      icon: "assets/icon/svg/file_text.svg",
       prompt: 'Transcribe all speech in this video in its original language. Write clear paragraphs. Return only the transcript.',
     );
   }

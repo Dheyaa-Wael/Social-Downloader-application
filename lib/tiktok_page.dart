@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:social_downloader/main.dart';
 import 'package:social_downloader/download_page.dart';
 
@@ -37,37 +38,23 @@ class _TiktokPageState extends State<TiktokPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text("TikTok Page", style: TextStyle(fontSize: 25,color: Color.fromARGB(255,254,40,88),)),
-        backgroundColor: Colors.black,
-        iconTheme: IconThemeData(color: Colors.white),
-        centerTitle: true,
+      
+      appBar: PageAppBar(
+        pageIcon: (appTheme == "light")? "assets/images/brand-logos/tiktok_for_light_mode.svg" : "assets/images/brand-logos/tiktok_for_dark_mode.svg",
+        pageName: "TikTok Page",
       ),
       body: Padding(
-        padding: const EdgeInsets.all(15),
+        padding: const EdgeInsets.symmetric(horizontal: 20),
         child: ListView(
           children: [
-            SizedBox(height: 30),
-            Form(
-              key: formstate,
-              child: TextFormField(
-                validator: (value) {
-                  if (value!.trim().isEmpty) {
-                    return "the field is empty";
-                  } else if (!isTiktokURL(value)) {
-                    return "Enter valid TikTok Link";
-                  }
-                  return null;
-                },
-                onSaved: (value) {
-                  tiktok.url = value;
-                },
-                decoration: InputDecoration(
-                  label: Text("tiktok URL"),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Form(
+                key: formstate,
+                child: ContentField(
+                  isValid: isTiktokURL,
+                  label: "TikTok URL",
+                )
               ),
             ),
             SizedBox(height: 30),
@@ -76,6 +63,7 @@ class _TiktokPageState extends State<TiktokPage> {
                 : MaterialButton(
                     onPressed: () async {
                       if (formstate.currentState!.validate()) {
+                        setState(() {});
                         formstate.currentState!.save();
                         FocusScope.of(context).unfocus();
                         try {

@@ -9,7 +9,7 @@ class SummaryPage extends StatelessWidget {
     return const VideoPage(
       title: 'Summary',
       buttonText: 'Summarize',
-      icon: Icons.summarize,
+      icon: "assets/icon/svg/text_align_start.svg",
       prompt: 'Summarize this video in Arabic. Use "## " headings for: overview, main points in order, and conclusion. Use "- " bullets for the points. No tables.',
     );
   }
