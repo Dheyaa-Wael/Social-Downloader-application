@@ -56,7 +56,7 @@ class _TiktokPageState extends State<TiktokPage> {
         pageName: "TikTok Page",
       ),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
+        padding: EdgeInsets.symmetric(horizontal: 20),
         child: ListView(
           children: [
             Padding(
@@ -70,216 +70,172 @@ class _TiktokPageState extends State<TiktokPage> {
                 ),
               ),
             ),
-            SizedBox(height: 30),
-            gettinginfo
-                ? LinearProgressIndicator()
-                : MaterialButton(
-                    onPressed: () async {
-                      if (formstate.currentState!.validate()) {
-                        setState(() {});
-                        formstate.currentState!.save();
-                        FocusScope.of(context).unfocus();
-                        try {
-                          setState(() {
-                            gettinginfo = true;
-                          });
-                          final videoInfo = await channel.invokeMethod<Map>('getContentInfo', {
-                            'url': tiktok.url,
-                            'folder': '/storage/emulated/0/Download',
-                          });
-                          tiktok.setContentInfo(videoInfo);
-                          setState(() {
-                            gettinginfo = false;
-                            hasInfo = true;
-                          });
-                        } on Exception catch (e) {
-                            hasInfo = false;
-                            String msg;
-                            msg = "Unexpected error: $e";
-                            if (mounted) {
-                              ScaffoldMessenger.of(context,).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
-                            }
-                          }
-                          setState(() {
-                            gettinginfo = false;
-                          });
-                      } else {
-                        print("invalid");
+            InkWell(
+              onTap: () async {
+                if (formstate.currentState!.validate()) {
+                  setState(() {});
+                  formstate.currentState!.save();
+                  FocusScope.of(context).unfocus();
+                  try {
+                    setState(() {
+                      gettinginfo = true;
+                    });
+                    final videoInfo = await channel.invokeMethod<Map>('getContentInfo', {
+                      'url': tiktok.url,
+                      'folder': '/storage/emulated/0/Download',
+                    });
+                    tiktok.setContentInfo(videoInfo);
+                    setState(() {
+                      gettinginfo = false;
+                      hasInfo = true;
+                    });
+                  } on Exception catch (e) {
+                      hasInfo = false;
+                      String msg;
+                      msg = "Unexpected error: $e";
+                      if (mounted) {
+                        ScaffoldMessenger.of(context,).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
                       }
-                    },
-                    height: 40,
-                    color: Colors.black,
-                    textColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadiusGeometry.circular(10),
-                    ),
-                    child: Text("Send URL",style: TextStyle(color: Color.fromARGB(255,254,40,88)),),
-                  ),
-            SizedBox(height: 50),
-            ShortVideoCard(content: tiktok),
-            ProgressSpinner(
-              label: "Getting TikTok Content Information...",
-              color: (appTheme == "light")? Colors.black : Colors.white,
-              secondcolor: getAppColor(appColors["platform_brand"]["tiktok_cyan"])!,
-              thirdcolor: getAppColor(appColors["platform_brand"]["tiktok_red"])!,
+                    }
+                    setState(() {
+                      gettinginfo = false;
+                    });
+                } else {
+                  print("invalid");
+                }
+              },
+              child: ContentButton(),
             ),
-            Container(
-              width: double.infinity,
-              height: 1100,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                color: const Color.fromARGB(255, 220, 217, 217),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      "${tiktok.title}",
-                      style: TextStyle(fontSize: 22),
-                    ),
-                    Text(
-                      "${tiktok.contentChannel}",
-                      style: TextStyle(fontSize: 22),
-                    ),
-                    Text(
-                      "${tiktok.duration}",
-                      style: TextStyle(fontSize: 22),
-                    ),
-                    Text(
-                      "${tiktok.views} View",
-                      style: TextStyle(fontSize: 22),
-                    ),
-                    Text(
-                      "${tiktok.likes} Likes",
-                      style: TextStyle(fontSize: 22),
-                    ),
-                    downloading? SizedBox() : Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child:gettinginfo? ProgressSpinner(
+                label: "Getting TikTok Content Information...",
+                color: (appTheme == "light")? Colors.black : Colors.white,
+                secondcolor: getAppColor(appColors["platform_brand"]["tiktok_cyan"])!,
+                thirdcolor: getAppColor(appColors["platform_brand"]["tiktok_red"])!,
+              ) 
+              : hasInfo? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ShortVideoCard(
+                    content: tiktok,
+                  ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: downloading? DownloadProgressBar(
+                      progress: progress, 
+                      total: total, 
+                      downloaded: downloaded,
+                    ) 
+                    : Column(
+                      spacing: 12,
                       children: [
-                        if (!downloading && hasInfo) ...[
-                          MaterialButton(
-                            onPressed: () async {
-                              try {
-                                setState(() {
-                                  downloading = true;
-                                  total = 0;
-                                  downloaded = 0;
-                                  progress = 0;
-                                });
-                                final downloadFuture = channel.invokeMethod('downloadVideo', {'resolution': 1440});
-                                final results = await Future.wait([
-                                  downloadFuture,
-                                  tiktok.downloadProgress((t,d,p) {
-                                    setState(() {
-                                      total = t;
-                                      downloaded = d;
-                                      progress = p;
-                                    });
-                                  },),
-                                ]);
-                                final download = results[0] as Map?;
-                                final filePath = download?['file_path'] as String?;
-                                await channel.invokeMethod('scanMedia',{'path': filePath},);
-                                // final message = await saveVideo(path!);
-                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the video Saved to Downloads"),duration: Duration(seconds: 5),));
-                                setState(() {
-                                  hasInfo = false;
-                                  downloading = false;
-                                  tiktok.clearContentInfo();
-                                  total = 0;
-                                  downloaded = 0;
-                                  progress = 0;
-                                });
-                              } on Exception catch (e) {
-                                String msg = "Unexpected error: $e";
-                                if (mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
-                                }
-                                setState(() {
-                                  hasInfo = false;
-                                  downloading = false;
-                                  total = 0;
-                                  downloaded = 0;
-                                  progress = 0;
-                                  tiktok.clearContentInfo();
-                                });
+                        InkWell(
+                          onTap: () async {
+                            try {
+                              setState(() {
+                                downloading = true;
+                                total = 0;
+                                downloaded = 0;
+                                progress = 0;
+                              });
+                              final downloadFuture = channel.invokeMethod('downloadVideo', {'resolution': 2160});
+                              final results = await Future.wait([
+                                downloadFuture,
+                                tiktok.downloadProgress((t,d,p) {
+                                  setState(() {
+                                    total = t;
+                                    downloaded = d;
+                                    progress = p;
+                                  });
+                                },),
+                              ]);
+                              final download = results[0] as Map?;
+                              final filePath = download?['file_path'] as String?;
+                              await channel.invokeMethod('scanMedia',{'path': filePath},);
+                              // final message = await saveVideo(path!);
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("The video downloaded successfully"),duration: Duration(seconds: 5),));
+                              setState(() {
+                                hasInfo = false;
+                                downloading = false;
+                                tiktok.clearContentInfo();
+                                total = 0;
+                                downloaded = 0;
+                                progress = 0;
+                              });
+                            } on Exception catch (e) {
+                              String msg = "Unexpected error: $e";
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
                               }
-                            },
-                            height: 40,
-                            color: Colors.red,
-                            textColor: Colors.white,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadiusGeometry.circular(10)),
-                            child: Text("Download Video"),
-                          ),
-                          MaterialButton(
-                            onPressed: () async {
-                              try {
-                                setState(() {
-                                  downloading = true;
-                                  total = 0;
-                                  downloaded = 0;
-                                  progress = 0;
-                                });
-                                final downloadFuture = channel.invokeMethod('downloadAudio');
-                                final results = await Future.wait([
-                                  downloadFuture,
-                                  tiktok.downloadProgress((t,d,p) {
-                                    setState(() {
-                                      total = t;
-                                      downloaded = d;
-                                      progress = p;
-                                    });
-                                  },),
-                                ]);
-                                final download = results[0] as Map?;
-                                final filePath = download?['file_path'] as String?;
-                                await channel.invokeMethod('scanMedia',{'path': filePath},);
-                                // final message = await saveAudio(path!);
-                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the audio saved to Downloads"),duration: Duration(seconds: 5),));
-                                setState(() {
-                                  hasInfo = false;
-                                  downloading = false;
-                                  tiktok.clearContentInfo();
-                                  total = 0;
-                                  downloaded = 0;
-                                  progress = 0;
-                                });
-                              } on Exception catch (e) {
-                                String msg = "Unexpected error: $e";
-                                if (mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
-                                }
-                                setState(() {
-                                  hasInfo = false;
-                                  downloading = false;
-                                  total = 0;
-                                  downloaded = 0;
-                                  progress = 0;
-                                  tiktok.clearContentInfo();
-                                });
+                              setState(() {
+                                hasInfo = false;
+                                downloading = false;
+                                total = 0;
+                                downloaded = 0;
+                                progress = 0;
+                                tiktok.clearContentInfo();
+                              });
+                            }
+                          },
+                          child: DownloadVideoButton()
+                        ),
+                        InkWell(
+                          onTap: () async {
+                            try {
+                              setState(() {
+                                downloading = true;
+                                total = 0;
+                                downloaded = 0;
+                                progress = 0;
+                              });
+                              final downloadFuture = channel.invokeMethod('downloadAudio');
+                              final results = await Future.wait([
+                                downloadFuture,
+                                tiktok.downloadProgress((t,d,p) {
+                                  setState(() {
+                                    total = t;
+                                    downloaded = d;
+                                    progress = p;
+                                  });
+                                },),
+                              ]);
+                              final download = results[0] as Map?;
+                              final filePath = download?['file_path'] as String?;
+                              await channel.invokeMethod('scanMedia',{'path': filePath},);
+                              // final message = await saveAudio(path!);
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("The audio downloaded successfully"),duration: Duration(seconds: 5),));
+                              setState(() {
+                                hasInfo = false;
+                                downloading = false;
+                                tiktok.clearContentInfo();
+                                total = 0;
+                                downloaded = 0;
+                                progress = 0;
+                              });
+                            } on Exception catch (e) {
+                              String msg = "Unexpected error: $e";
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
                               }
-                            },
-                            height: 40,
-                            color: Colors.blue,
-                            textColor: Colors.white,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadiusGeometry.circular(10)),
-                            child: Text("Download Audio"),
-                          ),
-                        ]
+                              setState(() {
+                                hasInfo = false;
+                                downloading = false;
+                                total = 0;
+                                downloaded = 0;
+                                progress = 0;
+                                tiktok.clearContentInfo();
+                              });
+                            }
+                          },
+                          child: DownloadAudioButton(),
+                        )
                       ],
-                    ),
-                    SizedBox(height: 10),
-                    if (downloading) ...[
-                      LinearProgressIndicator(value: progress,),
-                      Text('${(progress * 100).toStringAsFixed(0)}%'),
-                    ],
-                    SizedBox(height: 10),
-                  ],
-                ),
-              ),
+                    ) 
+                  )
+                ],
+              ) 
+              : EmptyState(platform: "TikTok")
             ),
           ],
         ),

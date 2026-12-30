@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:social_downloader/homepage_light.dart';
+import 'package:social_downloader/homepage.dart';
 import 'package:flutter/services.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
 
@@ -95,7 +95,7 @@ class MyApp extends StatelessWidget {
         )
       ),
       color: getAppColor(appColors[appTheme]["background"]),
-      home: const HomePageLight(),
+      home: const HomePage(),
     );
   }
 }
@@ -149,18 +149,18 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget{
 }
 
 class ProgressSpinner extends StatelessWidget {
-  ProgressSpinner({
+  const ProgressSpinner({
     super.key,
     required this.label,
     required this.color,
-    this.secondcolor,
-    this.thirdcolor,
+    required this.secondcolor,
+    required this.thirdcolor,
   });
 
   final String label;
   final Color color;
-  Color? secondcolor;
-  Color? thirdcolor;
+  final Color? secondcolor;
+  final Color? thirdcolor;
 
   @override
   Widget build(BuildContext context) {
