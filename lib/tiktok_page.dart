@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:social_downloader/main.dart';
 import 'package:social_downloader/download_page.dart';
 
@@ -35,6 +34,19 @@ class _TiktokPageState extends State<TiktokPage> {
   bool gettinginfo = false;
   bool hasInfo = false;
   double progress = 0;
+  double total = 0;
+  double downloaded = 0;
+
+  @override
+  void dispose() {
+    tiktok.clearContentInfo();
+    hasInfo = false;
+    progress = 0;
+    total = 0;
+    downloaded = 0;
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -52,9 +64,10 @@ class _TiktokPageState extends State<TiktokPage> {
               child: Form(
                 key: formstate,
                 child: ContentField(
+                  content: tiktok,
                   isValid: isTiktokURL,
                   label: "TikTok URL",
-                )
+                ),
               ),
             ),
             SizedBox(height: 30),
@@ -80,6 +93,7 @@ class _TiktokPageState extends State<TiktokPage> {
                             hasInfo = true;
                           });
                         } on Exception catch (e) {
+                            hasInfo = false;
                             String msg;
                             msg = "Unexpected error: $e";
                             if (mounted) {
@@ -102,6 +116,13 @@ class _TiktokPageState extends State<TiktokPage> {
                     child: Text("Send URL",style: TextStyle(color: Color.fromARGB(255,254,40,88)),),
                   ),
             SizedBox(height: 50),
+            ShortVideoCard(content: tiktok),
+            ProgressSpinner(
+              label: "Getting TikTok Content Information...",
+              color: (appTheme == "light")? Colors.black : Colors.white,
+              secondcolor: getAppColor(appColors["platform_brand"]["tiktok_cyan"])!,
+              thirdcolor: getAppColor(appColors["platform_brand"]["tiktok_red"])!,
+            ),
             Container(
               width: double.infinity,
               height: 1100,
@@ -115,10 +136,6 @@ class _TiktokPageState extends State<TiktokPage> {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    ClipRRect(
-                      borderRadius: BorderRadiusGeometry.circular(10),
-                      child: hasInfo?  Image.network(tiktok.thumbnail!) : Image.asset(tiktok.thumbnail!),
-                    ),
                     Text(
                       "${tiktok.title}",
                       style: TextStyle(fontSize: 22),
@@ -146,13 +163,20 @@ class _TiktokPageState extends State<TiktokPage> {
                           MaterialButton(
                             onPressed: () async {
                               try {
-                                setState(() {downloading = true;progress = 0;});
+                                setState(() {
+                                  downloading = true;
+                                  total = 0;
+                                  downloaded = 0;
+                                  progress = 0;
+                                });
                                 final downloadFuture = channel.invokeMethod('downloadVideo', {'resolution': 1440});
                                 final results = await Future.wait([
                                   downloadFuture,
-                                  tiktok.downloadProgress((sp) {
+                                  tiktok.downloadProgress((t,d,p) {
                                     setState(() {
-                                      progress = sp;
+                                      total = t;
+                                      downloaded = d;
+                                      progress = p;
                                     });
                                   },),
                                 ]);
@@ -165,6 +189,9 @@ class _TiktokPageState extends State<TiktokPage> {
                                   hasInfo = false;
                                   downloading = false;
                                   tiktok.clearContentInfo();
+                                  total = 0;
+                                  downloaded = 0;
+                                  progress = 0;
                                 });
                               } on Exception catch (e) {
                                 String msg = "Unexpected error: $e";
@@ -174,6 +201,8 @@ class _TiktokPageState extends State<TiktokPage> {
                                 setState(() {
                                   hasInfo = false;
                                   downloading = false;
+                                  total = 0;
+                                  downloaded = 0;
                                   progress = 0;
                                   tiktok.clearContentInfo();
                                 });
@@ -188,13 +217,20 @@ class _TiktokPageState extends State<TiktokPage> {
                           MaterialButton(
                             onPressed: () async {
                               try {
-                                setState(() {downloading = true;progress = 0;});
+                                setState(() {
+                                  downloading = true;
+                                  total = 0;
+                                  downloaded = 0;
+                                  progress = 0;
+                                });
                                 final downloadFuture = channel.invokeMethod('downloadAudio');
                                 final results = await Future.wait([
                                   downloadFuture,
-                                  tiktok.downloadProgress((sp) {
+                                  tiktok.downloadProgress((t,d,p) {
                                     setState(() {
-                                      progress = sp;
+                                      total = t;
+                                      downloaded = d;
+                                      progress = p;
                                     });
                                   },),
                                 ]);
@@ -207,6 +243,9 @@ class _TiktokPageState extends State<TiktokPage> {
                                   hasInfo = false;
                                   downloading = false;
                                   tiktok.clearContentInfo();
+                                  total = 0;
+                                  downloaded = 0;
+                                  progress = 0;
                                 });
                               } on Exception catch (e) {
                                 String msg = "Unexpected error: $e";
@@ -216,6 +255,8 @@ class _TiktokPageState extends State<TiktokPage> {
                                 setState(() {
                                   hasInfo = false;
                                   downloading = false;
+                                  total = 0;
+                                  downloaded = 0;
                                   progress = 0;
                                   tiktok.clearContentInfo();
                                 });

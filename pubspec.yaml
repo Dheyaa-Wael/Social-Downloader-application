@@ -36,6 +36,9 @@ dependencies:
   cupertino_icons: ^1.0.8
   http: ^1.7.0
   flutter_svg: ^2.5.1
+  percent_indicator: ^4.2.6
+  loading_animation_widget: ^1.3.0
+  
 
 dev_dependencies:
   flutter_test:

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:social_downloader/instagram_page.dart';
-import 'package:social_downloader/tiktok_page.dart';
+import 'package:social_downloader/instagram_page copy.dart';
+import 'package:social_downloader/tiktok_page copy.dart';
 import 'package:social_downloader/main.dart';
 import 'youtube_page_new.dart';
 import 'speech_to_text_page.dart';

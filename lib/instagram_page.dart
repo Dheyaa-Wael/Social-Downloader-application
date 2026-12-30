@@ -34,6 +34,19 @@ class _InstagramPageState extends State<InstagramPage> {
   bool gettinginfo = false;
   bool hasInfo = false;
   double progress = 0;
+  double total = 0;
+  double downloaded= 0;
+
+  @override
+  void dispose() {
+    instagram.clearContentInfo();
+    hasInfo = false;
+    total = 0;
+    downloaded = 0;
+    progress = 0;
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -50,9 +63,10 @@ class _InstagramPageState extends State<InstagramPage> {
               child: Form(
                 key: formstate,
                 child: ContentField(
+                  content: instagram,
                   isValid: isInstagramURL,
                   label: "Instagram URL",
-                )
+                ),
               ),
             ),
             SizedBox(height: 30),
@@ -77,6 +91,7 @@ class _InstagramPageState extends State<InstagramPage> {
                             hasInfo = true;
                           });
                         } on Exception catch (e) {
+                          hasInfo = false;
                           String msg;
                           msg = "Unexpected error: $e";
                           if (mounted) {
@@ -143,13 +158,20 @@ class _InstagramPageState extends State<InstagramPage> {
                           MaterialButton(
                             onPressed: () async {
                               try {
-                                setState(() {downloading = true;progress = 0;});
+                                setState(() {
+                                  downloading = true;
+                                  total = 0;
+                                  downloaded = 0;
+                                  progress = 0;
+                                });
                                 final downloadFuture = channel.invokeMethod('downloadVideo', {'resolution': 1440});
                                 final results = await Future.wait([
                                   downloadFuture,
-                                  instagram.downloadProgress((sp) {
+                                  instagram.downloadProgress((t,d,p) {
                                     setState(() {
-                                      progress = sp;
+                                      total = t;
+                                      downloaded = d;
+                                      progress = p;
                                     });
                                   },),
                                 ]);
@@ -161,6 +183,9 @@ class _InstagramPageState extends State<InstagramPage> {
                                 setState(() {
                                   hasInfo = false;
                                   downloading = false;
+                                  total = 0;
+                                  downloaded = 0;
+                                  progress = 0;
                                   instagram.clearContentInfo();
                                 });
                               } on Exception catch (e) {
@@ -171,6 +196,8 @@ class _InstagramPageState extends State<InstagramPage> {
                                 setState(() {
                                   hasInfo = false;
                                   downloading = false;
+                                  total = 0;
+                                  downloaded = 0;
                                   progress = 0;
                                   instagram.clearContentInfo();
                                 });
@@ -185,13 +212,20 @@ class _InstagramPageState extends State<InstagramPage> {
                           MaterialButton(
                             onPressed: () async {
                               try {
-                                setState(() {downloading = true;progress = 0;});
+                                setState(() {
+                                  downloading = true;
+                                  total = 0;
+                                  downloaded = 0;
+                                  progress = 0;
+                                });
                                 final downloadFuture = channel.invokeMethod('downloadAudio');
                                 final results = await Future.wait([
                                   downloadFuture,
-                                  instagram.downloadProgress((sp) {
+                                  instagram.downloadProgress((t,d,p) {
                                     setState(() {
-                                      progress = sp;
+                                      total = t;
+                                      downloaded = d;
+                                      progress = p;
                                     });
                                   },),
                                 ]);
@@ -203,6 +237,9 @@ class _InstagramPageState extends State<InstagramPage> {
                                 setState(() {
                                   hasInfo = false;
                                   downloading = false;
+                                  total = 0;
+                                  downloaded = 0;
+                                  progress = 0;
                                   instagram.clearContentInfo();
                                 });
                               } on Exception catch (e) {
@@ -213,6 +250,8 @@ class _InstagramPageState extends State<InstagramPage> {
                                 setState(() {
                                   hasInfo = false;
                                   downloading = false;
+                                  total = 0;
+                                  downloaded = 0;
                                   progress = 0;
                                   instagram.clearContentInfo();
                                 });

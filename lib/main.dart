@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:social_downloader/homepage_light.dart';
 import 'package:flutter/services.dart';
+import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 const channel = MethodChannel('downloader_bridge');
 Map<String,dynamic> appColors = {
@@ -46,7 +47,7 @@ Map<String,dynamic> appColors = {
     ]
   }
 };
-String appTheme = "light";
+String appTheme = "dark";
 Color? getAppColor(String color) {
   return Color(int.parse("FF${color.substring(1)}",radix: 16));
 }
@@ -63,6 +64,27 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Social Downloader',
       theme: ThemeData(
+        snackBarTheme: SnackBarThemeData(
+          behavior: SnackBarBehavior.floating,
+        ),
+        radioTheme: RadioThemeData(
+          fillColor: WidgetStateProperty.resolveWith<Color?>(
+            (states) {
+              // Selected state
+              if (states.contains(WidgetState.selected)) {
+                return getAppColor(appColors["brand"]["primary"]);
+              }
+
+              // Optional: disabled state
+              if (states.contains(WidgetState.disabled)) {
+                return getAppColor(appColors[appTheme]["border"]);
+              }
+
+              // Not selected
+              return getAppColor(appColors[appTheme]["text_hint_disabled"]);
+            }
+          ),
+        ),
         cardTheme: CardThemeData(
           elevation: 0
         ),
@@ -72,6 +94,7 @@ class MyApp extends StatelessWidget {
           backgroundColor: getAppColor(appColors[appTheme]["background"]),
         )
       ),
+      color: getAppColor(appColors[appTheme]["background"]),
       home: const HomePageLight(),
     );
   }
@@ -117,6 +140,52 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget{
               fontSize: 20,
               fontWeight: FontWeight(700),
               color: getAppColor(appColors[appTheme]["text_primary"])
+            ),
+          )
+        ],
+      ),
+    );
+  }
+}
+
+class ProgressSpinner extends StatelessWidget {
+  ProgressSpinner({
+    super.key,
+    required this.label,
+    required this.color,
+    this.secondcolor,
+    this.thirdcolor,
+  });
+
+  final String label;
+  final Color color;
+  Color? secondcolor;
+  Color? thirdcolor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      alignment: Alignment.center,
+      height: 400,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: LoadingAnimationWidget.discreteCircle(
+              color: color, 
+              secondRingColor: secondcolor!,
+              thirdRingColor: thirdcolor!,
+              size: 34,
+            )
+          ),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: getAppColor(appColors[appTheme]["text_secondary"]),
             ),
           )
         ],

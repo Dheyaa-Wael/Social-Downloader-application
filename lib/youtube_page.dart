@@ -223,11 +223,11 @@ class _YoutubePageState extends State<YoutubePage> {
                                 final downloadFuture = channel.invokeMethod('downloadVideo', {'resolution': selectedResolution});
                                 final results = await Future.wait([
                                   downloadFuture,
-                                  youtube.downloadProgress((sp) {
-                                    setState(() {
-                                      progress = sp;
-                                    });
-                                  },),
+                                  // youtube.downloadProgress((sp) {
+                                  //   setState(() {
+                                  //     progress = sp;
+                                  //   });
+                                  // },),
                                 ]);
                                 final download = results[0] as Map?;
                                 final filePath = download?['file_path'] as String?;
@@ -265,11 +265,11 @@ class _YoutubePageState extends State<YoutubePage> {
                                 final downloadFuture = channel.invokeMethod('downloadAudio');
                                 final results = await Future.wait([
                                   downloadFuture,
-                                  youtube.downloadProgress((sp) {
-                                    setState(() {
-                                      progress = sp;
-                                    });
-                                  },),
+                                  // youtube.downloadProgress((sp) {
+                                  //   setState(() {
+                                  //     progress = sp;
+                                  //   });
+                                  // },),
                                 ]);
                                 final download = results[0] as Map?;
                                 final filePath = download?['file_path'] as String?;

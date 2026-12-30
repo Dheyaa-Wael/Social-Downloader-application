@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:social_downloader/main.dart';
 import "package:social_downloader/download_page.dart";
 
-List<DropdownMenuItem<dynamic>> availableResolution = [];
 int selectedResolution = 144;
 Content youtube = Content();
 
@@ -30,8 +28,22 @@ class _YoutubePageState extends State<YoutubePage> {
   GlobalKey<FormState> formstate = GlobalKey();
   bool downloading = false;
   double progress = 0;
+  double total = 0;
+  double downloaded = 0;
   bool gettinginfo = false;
   bool hasInfo = false;
+
+  @override
+  void dispose() {
+    selectedResolution = 144;
+    youtube.clearContentInfo();
+    hasInfo = false;
+    total = 0;
+    downloaded = 0;
+    progress = 0;
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -46,14 +58,307 @@ class _YoutubePageState extends State<YoutubePage> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Form(
-                child: ContentField(isValid: isYoutubeURL,label: "YouTube URL",)
+                key: formstate,
+                child: ContentField(
+                  content: youtube,
+                  isValid: isYoutubeURL,
+                  label: "YouTube URL",
+                ),
               ),
             ),
-            ContentButton(
-              onPressed: () {
-                
+            InkWell(
+              onTap: () async {
+                if (formstate.currentState!.validate()) {
+                  formstate.currentState!.save();
+                  FocusScope.of(context).unfocus();
+                  try {
+                    setState(() {gettinginfo = true;});
+                    final videoInfo = await channel.invokeMethod<Map>('getContentInfo', {
+                      'url': youtube.url,
+                      'folder': '/storage/emulated/0/Download',
+                    });
+                    youtube.setContentInfo(videoInfo);
+                    setState(() {
+                      gettinginfo = false;
+                      hasInfo = true;
+                    });
+                  } on Exception catch (e) {
+                    String msg = "Unexpected error: $e";
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
+                    }
+                  }
+                  setState(() { gettinginfo = false;});
+                }
+                else {
+                  print("invalid");
+                }
               },
-            )
+              child: ContentButton(),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child:gettinginfo? ProgressSpinner(
+                label: "Getting YouTube content information...", 
+                color: getAppColor(appColors["platform_brand"]["youtube"])!,
+                secondcolor: getAppColor(appColors["light"]["surface_card"])!,
+                thirdcolor: getAppColor(appColors["dark"]["surface_card"])!,
+              ) 
+              : hasInfo? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  YoutubeVideoCard(
+                    content: youtube,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(0,12,0,0),
+                    child: Text(
+                      "Select Resolution",
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight(700),
+                        color: getAppColor(appColors[appTheme]["text_secondary"])
+                      ),
+                    ),
+                  ),
+                  Card(
+                    shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(
+                      color: getAppColor(appColors[appTheme]["border"])!,
+                      width: 1,
+                    )
+                  ),
+                  color: getAppColor(appColors[appTheme]["surface_card"]),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: Column(
+                        children: [
+                          ResolutionsRadio(
+                            label: "144p", 
+                            available: youtube.formats["144"], 
+                            selected: (selectedResolution == 144), 
+                            value: 144,
+                            groupValue: selectedResolution,
+                            size: youtube.sizes["144_size"], 
+                            onChanged: (value) {
+                              setState(() {
+                                selectedResolution = value!;
+                              });
+                            },
+                          ),
+                          ResolutionsRadio(
+                            label: "240p", 
+                            available: youtube.formats["240"], 
+                            selected: (selectedResolution == 240), 
+                            value: 240,
+                            groupValue: selectedResolution,
+                            size: youtube.sizes["240_size"], 
+                            onChanged: (value) {
+                              setState(() {
+                                selectedResolution = value!;
+                              });
+                            },
+                          ),
+                          ResolutionsRadio(
+                            label: "360p", 
+                            available: youtube.formats["360"], 
+                            selected: (selectedResolution == 360), 
+                            value: 360,
+                            groupValue: selectedResolution,
+                            size: youtube.sizes["360_size"], 
+                            onChanged: (value) {
+                              setState(() {
+                                selectedResolution = value!;
+                              });
+                            },
+                          ),
+                          ResolutionsRadio(
+                            label: "480p", 
+                            available: youtube.formats["480"], 
+                            selected: (selectedResolution == 480), 
+                            value: 480,
+                            groupValue: selectedResolution,
+                            size: youtube.sizes["480_size"], 
+                            onChanged: (value) {
+                              setState(() {
+                                selectedResolution = value!;
+                              });
+                            },
+                          ),
+                          ResolutionsRadio(
+                            label: "720p", 
+                            available: youtube.formats["720"], 
+                            selected: (selectedResolution == 720), 
+                            value: 720,
+                            groupValue: selectedResolution,
+                            size: youtube.sizes["720_size"], 
+                            onChanged: (value) {
+                              setState(() {
+                                selectedResolution = value!;
+                              });
+                            },
+                          ),
+                          ResolutionsRadio(
+                            label: "1080p", 
+                            available: youtube.formats["1080"], 
+                            selected: (selectedResolution == 1080), 
+                            value: 1080,
+                            groupValue: selectedResolution,
+                            size: youtube.sizes["1080_size"], 
+                            onChanged: (value) {
+                              setState(() {
+                                selectedResolution = value!;
+                              });
+                            },
+                          ),
+                          ResolutionsRadio(
+                            label: "1440p", 
+                            available: youtube.formats["1440"], 
+                            selected: (selectedResolution == 1440), 
+                            value: 1440,
+                            groupValue: selectedResolution,
+                            size: youtube.sizes["1440_size"], 
+                            onChanged: (value) {
+                              setState(() {
+                                selectedResolution = value!;
+                              });
+                            },
+                          ),
+                          ResolutionsRadio(
+                            label: "2160p", 
+                            available: youtube.formats["2160"], 
+                            selected: (selectedResolution == 2160), 
+                            value: 2160,
+                            groupValue: selectedResolution,
+                            size: youtube.sizes["2160_size"], 
+                            onChanged: (value) {
+                              setState(() {
+                                selectedResolution = value!;
+                              });
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: downloading? DownloadProgressBar(
+                      progress: progress, 
+                      total: total, 
+                      downloaded: downloaded,
+                    ) 
+                    : Column(
+                      spacing: 12,
+                      children: [
+                        InkWell(
+                          onTap: () async {
+                            try{
+                              setState(() {
+                                downloading = true;
+                                total = 0;
+                                downloaded = 0;
+                                progress = 0;
+                              });
+                              final downloadFuture = channel.invokeMethod('downloadVideo', {'resolution': selectedResolution});
+                              final results = await Future.wait([
+                                downloadFuture,
+                                youtube.downloadProgress((t,d,p) {
+                                  setState(() {
+                                    total = t;
+                                    downloaded = d;
+                                    progress = p;
+                                  });
+                                },),
+                              ]);
+                              final download = results[0] as Map?;
+                              final filePath = download?['file_path'] as String?;
+                              await channel.invokeMethod('scanMedia',{'path': filePath},);
+                              // final message = await saveVideo(path!);
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("The video downloaded successfully"),duration: Duration(seconds: 5),));
+                              setState(() {
+                                hasInfo = false;
+                                downloading = false;
+                                youtube.clearContentInfo();
+                                total = 0;
+                                downloaded = 0;
+                                progress = 0;
+                              });
+                            } on Exception catch (e) {
+                              String msg = "Unexpected error: $e";
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
+                              }
+                              setState(() {
+                                hasInfo = false;
+                                downloading = false;
+                                total = 0;
+                                downloaded = 0;
+                                progress = 0;
+                                youtube.clearContentInfo();
+                              });
+                            }
+                          },
+                          child: DownloadVideoButton()
+                        ),
+                        InkWell(
+                          onTap: () async {
+                            try {
+                              setState(() {
+                                downloading = true;
+                                total = 0;
+                                downloaded = 0;
+                                progress = 0;
+                              });
+                              final downloadFuture = channel.invokeMethod('downloadAudio');
+                              final results = await Future.wait([
+                                downloadFuture,
+                                youtube.downloadProgress((t,d,p) {
+                                  setState(() {
+                                    total = t;
+                                    downloaded = d;
+                                    progress = p;
+                                  });
+                                },),
+                              ]);
+                              final download = results[0] as Map?;
+                              final filePath = download?['file_path'] as String?;
+                              await channel.invokeMethod('scanMedia',{'path': filePath},);
+                              // final message = await saveAudio(path!);
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("The audio downloaded successfully"),duration: Duration(seconds: 5),));
+                              setState(() {
+                                downloading = false;
+                                hasInfo = false;
+                                youtube.clearContentInfo();
+                                total = 0;
+                                downloaded = 0;
+                                progress = 0;
+                              });
+                            } on Exception catch (e) {
+                              String msg = "Unexpected error: $e";
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
+                              }
+                              setState(() {
+                                downloading = false;
+                                total = 0;
+                                downloaded = 0;
+                                progress = 0;
+                                hasInfo = false;
+                                youtube.clearContentInfo();
+                              });
+                            }
+                          },
+                          child: DownloadAudioButton(),
+                        )
+                      ],
+                    ) 
+                  )
+                ],
+              ) 
+              : EmptyState(platform: "YouTube")
+            ),
           ],
         ),
       ),
