@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:social_downloader/homepage.dart';
@@ -90,20 +91,28 @@ class MyApp extends StatelessWidget {
         ),
         fontFamily: "NunitoSans",
         scaffoldBackgroundColor: getAppColor(appColors[appTheme]["background"]),
+        canvasColor: getAppColor(appColors[appTheme]["background"]),
         appBarTheme: AppBarTheme(
           backgroundColor: getAppColor(appColors[appTheme]["background"]),
+        ),
+        pageTransitionsTheme: const PageTransitionsTheme(
+          builders: {
+            TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+            TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          },
         )
       ),
       color: getAppColor(appColors[appTheme]["background"]),
-      home: const HomePage(),
+      home: const HomePage (),
     );
   }
 }
 
 class PageAppBar extends StatelessWidget implements PreferredSizeWidget{
-  const PageAppBar({super.key,this.pageName,this.pageIcon});
+  PageAppBar({super.key,this.pageName,this.pageIcon,this.iconColor});
 
   final String? pageIcon;
+  Color? iconColor = null;
   final String? pageName;
 
   @override
@@ -132,6 +141,7 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget{
               pageIcon!,
               height: 28,
               width: 28,
+              colorFilter: iconColor != null? ColorFilter.mode(iconColor!, BlendMode.srcIn) : null,
             ),
           ),
           Text(

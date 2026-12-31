@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:social_downloader/main.dart';
 import 'gemini_service.dart';
 
@@ -32,11 +33,24 @@ class _VideoPageState extends State<VideoPage> {
   String _result = '';
   String? _error;
   bool _loading = false;
+  final FocusNode _focusNode = FocusNode();
+  bool _isFocused = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(() {
+      setState(() {
+        _isFocused = _focusNode.hasFocus;
+      });
+    });
+  }
 
   @override
   void dispose() {
     _url.dispose();
     _question.dispose();
+    _focusNode.dispose();
     super.dispose();
   }
 
@@ -79,10 +93,10 @@ class _VideoPageState extends State<VideoPage> {
   // Turns "## " into headings and "- " into bullets.
   Widget _line(String line) {
     var text = line.replaceAll('**', '').trim();
-    var style = const TextStyle(fontSize: 17, height: 1.5);
+    var style = TextStyle(fontSize: 17, height: 1.5,color: getAppColor(appColors[appTheme]["text_primary"]));
     if (text.startsWith('#')) {
       text = text.replaceFirst(RegExp(r'^#+\s*'), '');
-      style = const TextStyle(fontSize: 21, fontWeight: FontWeight.bold);
+      style = TextStyle(fontSize: 21, fontWeight: FontWeight.bold,color: getAppColor(appColors[appTheme]["text_primary"]));
     } else if (text.startsWith('- ') || text.startsWith('* ')) {
       text = '•  ${text.substring(2)}';
     }
@@ -98,75 +112,239 @@ class _VideoPageState extends State<VideoPage> {
       appBar: PageAppBar(
         pageIcon: widget.icon,
         pageName: widget.title,
+        iconColor: getAppColor(appColors["brand"]["primary"]),
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
           const SizedBox(height: 20),
-          TextField(
-            controller: _url,
-            keyboardType: TextInputType.url,
-            decoration: const InputDecoration(
-              labelText: 'YouTube video URL',
-              prefixIcon: Icon(Icons.link),
-              border: OutlineInputBorder(),
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
+            decoration: BoxDecoration(
+              color: getAppColor(appColors[appTheme]["input_fill"])!,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(
+                color: _isFocused ? getAppColor(appColors["brand"]["primary"])! : Colors.transparent,
+                width: 1.5,
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16,0,0,0),
+                  child: SvgPicture.asset(
+                    "assets/icon/svg/link.svg",
+                    height: 20,
+                    width: 20,
+                    colorFilter: ColorFilter.mode(getAppColor(appColors[appTheme]["text_secondary"])!, BlendMode.srcIn),
+                  ),
+                ),
+                Expanded(
+                  child: TextField(
+                    controller: _url,
+                    keyboardType: TextInputType.url,
+                    focusNode: _focusNode,
+                    cursorColor: getAppColor(appColors["brand"]["primary"])!,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight(400),
+                      color: getAppColor(appColors[appTheme]["text_primary"])
+                    ),
+                    decoration:  InputDecoration(
+                      labelText: 'YouTube video URL',   
+                      floatingLabelBehavior: FloatingLabelBehavior.auto,
+                          
+                      labelStyle: TextStyle(
+                        color: getAppColor(appColors["brand"]["primary"])!,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                      floatingLabelStyle: TextStyle(
+                        color: getAppColor(appColors["brand"]["primary"])!,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
+                          
+                      border: UnderlineInputBorder(borderSide: BorderSide.none),
+                      enabledBorder: UnderlineInputBorder(borderSide: BorderSide.none),
+                      focusedBorder: UnderlineInputBorder(borderSide: BorderSide.none),
+                      errorBorder: UnderlineInputBorder(borderSide: BorderSide.none),
+                      contentPadding: EdgeInsets.fromLTRB(16, 10, 16, 12),
+                      errorStyle: TextStyle(height: 0, fontSize: 0),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
           if (widget.needsQuestion) ...[
             const SizedBox(height: 10),
-            TextField(
-              controller: _question,
-              minLines: 1,
-              maxLines: 4,
-              decoration: const InputDecoration(
-                labelText: 'Your question',
-                prefixIcon: Icon(Icons.help_outline),
-                border: OutlineInputBorder(),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              decoration: BoxDecoration(
+                color: getAppColor(appColors[appTheme]["input_fill"])!,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: _isFocused ? getAppColor(appColors["brand"]["primary"])! : Colors.transparent,
+                  width: 1.5,
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16,0,0,0),
+                    child: SvgPicture.asset(
+                      "assets/icon/svg/help.svg",
+                      height: 20,
+                      width: 20,
+                      colorFilter: ColorFilter.mode(getAppColor(appColors[appTheme]["text_secondary"])!, BlendMode.srcIn),
+                    ),
+                  ),
+                  Expanded(
+                    child: TextField(
+                      controller: _url,
+                      keyboardType: TextInputType.url,
+                      focusNode: _focusNode,
+                      cursorColor: getAppColor(appColors["brand"]["primary"])!,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight(400),
+                        color: getAppColor(appColors[appTheme]["text_primary"])
+                      ),
+                      decoration:  InputDecoration(
+                        labelText: 'Your question',   
+                        floatingLabelBehavior: FloatingLabelBehavior.auto,
+                            
+                        labelStyle: TextStyle(
+                          color: getAppColor(appColors["brand"]["primary"])!,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                        ),
+                        floatingLabelStyle: TextStyle(
+                          color: getAppColor(appColors["brand"]["primary"])!,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                        ),
+                            
+                        border: UnderlineInputBorder(borderSide: BorderSide.none),
+                        enabledBorder: UnderlineInputBorder(borderSide: BorderSide.none),
+                        focusedBorder: UnderlineInputBorder(borderSide: BorderSide.none),
+                        errorBorder: UnderlineInputBorder(borderSide: BorderSide.none),
+                        contentPadding: EdgeInsets.fromLTRB(16, 10, 16, 12),
+                        errorStyle: TextStyle(height: 0, fontSize: 0),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
           const SizedBox(height: 15),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.amberAccent,
-              foregroundColor: Colors.black,
-              padding: const EdgeInsets.all(15),
+          InkWell(
+            onTap: _loading ? null : _submit,
+            child: Container(
+              height: 48,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(14),
+                color: getAppColor(appColors["brand"]["primary"]),
+              ),
+              child: Text(
+                widget.buttonText,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight(700),
+                  color: getAppColor(appColors["dark"]["text_primary"]),
+                ),
+              )
             ),
-            onPressed: _loading ? null : _submit,
-            child: Text(widget.buttonText, style: const TextStyle(fontSize: 20)),
           ),
-          const SizedBox(height: 20),
-          if (_loading) const Center(child: CircularProgressIndicator()),
+          SizedBox(height: 20),
+          if (_loading) Center(
+            child: ProgressSpinner(
+              label: "Generating...", 
+              color: getAppColor(appColors["brand"]["primary"])!, 
+              secondcolor: appTheme == "light"? getAppColor(appColors["dark"]["background"]) : getAppColor(appColors["light"]["background"]),
+              thirdcolor: getAppColor(appColors[appTheme]["accent_tint"]),
+            )
+          ),
           if (_error != null)
             Text(_error!,
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
           if (_result.isNotEmpty)
             Card(
+              color: getAppColor(appColors[appTheme]["surface_card"]),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+                side: BorderSide(
+                  color: getAppColor(appColors[appTheme]["border"])!,
+                  width: 1,
+                )
+              ),
               child: Padding(
-                padding: const EdgeInsets.all(15),
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Align(
-                      alignment: Alignment.centerRight,
-                      child: IconButton(
-                        tooltip: 'Copy',
-                        icon: const Icon(Icons.copy),
-                        onPressed: () {
-                          Clipboard.setData(ClipboardData(text: _result));
-                          ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Copied')));
-                        },
+                      alignment: Alignment.centerLeft,
+                      child: Card(
+                        clipBehavior: Clip.antiAlias,
+                        color: getAppColor(appColors[appTheme]["surface_card"]),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                          side: BorderSide(
+                            color: getAppColor(appColors[appTheme]["border"])!,
+                            width: 1,
+                          )
+                        ),
+                        child: InkWell(
+                          onTap: () {
+                            Clipboard.setData(ClipboardData(text: _result));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Copied')));
+                          },
+                          child: Container(
+                            height: 44,
+                            width: 100,
+                            padding: EdgeInsets.all(12),
+                            child: Row(
+                              spacing: 8,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SvgPicture.asset(
+                                  "assets/icon/svg/copy.svg",
+                                  height: 16,
+                                  width: 16,
+                                  colorFilter: ColorFilter.mode(getAppColor(appColors["dark"]["text_primary"])!, BlendMode.srcIn),
+                                ),
+                                Text(
+                                  "Copy",
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight(600),
+                                    color: getAppColor(appColors["dark"]["text_primary"]),
+                                  ),
+                                )
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                    Directionality(
-                      textDirection: RegExp(r'^[^A-Za-z]*[\u0600-\u06FF]').hasMatch(_result)
-                          ? TextDirection.rtl
-                          : widget.textDirection,
-                      child: SelectionArea(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: _result.split('\n').map(_line).toList(),
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Directionality(
+                        textDirection: RegExp(r'^[^A-Za-z]*[\u0600-\u06FF]').hasMatch(_result)
+                            ? TextDirection.rtl
+                            : widget.textDirection,
+                        child: SelectionArea(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: _result.split('\n').map(_line).toList(),
+                          ),
                         ),
                       ),
                     ),

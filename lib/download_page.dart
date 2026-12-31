@@ -24,7 +24,7 @@ class Content {
     "144" : false,
   };
 
-  Map<String,double> sizes = {
+  Map<String,dynamic> sizes = {
     "2160_size" : 0,
     "1440_size" : 0,
     "1080_size" : 0,
@@ -61,14 +61,14 @@ class Content {
       "144" : false,
     };
     sizes = {
-      "2160_size" : 0,
-      "1440_size" : 0,
-      "1080_size" : 0,
-      "720_size" : 0,
-      "480_size" : 0,
-      "360_size" : 0,
-      "240_size" : 0,
-      "144_size" : 0,
+      "2160_size" : 0.0,
+      "1440_size" : 0.0,
+      "1080_size" : 0.0,
+      "720_size" : 0.0,
+      "480_size" : 0.0,
+      "360_size" : 0.0,
+      "240_size" : 0.0,
+      "144_size" : 0.0,
     };
     downloadState = {
       "downloaded" : false,
@@ -97,14 +97,14 @@ class Content {
       "144" : false,
     };
     sizes = {
-      "2160_size" : 0,
-      "1440_size" : 0,
-      "1080_size" : 0,
-      "720_size" : 0,
-      "480_size" : 0,
-      "360_size" : 0,
-      "240_size" : 0,
-      "144_size" : 0,
+      "2160_size" : 0.0,
+      "1440_size" : 0.0,
+      "1080_size" : 0.0,
+      "720_size" : 0.0,
+      "480_size" : 0.0,
+      "360_size" : 0.0,
+      "240_size" : 0.0,
+      "144_size" : 0.0,
     };
     downloadState = {
       "downloaded" : false,
@@ -138,7 +138,7 @@ class Content {
       thumbnail = contentInfo["thumbnail"];
     }
     formats = Map<String, dynamic>.from(contentInfo["formats"]);
-    sizes = Map<String, double>.from(contentInfo["sizes"]);
+    sizes = Map<String, dynamic>.from(contentInfo["sizes"]);
   }
 }
 
@@ -198,6 +198,7 @@ class _ContentFieldState extends State<ContentField> {
             ),
           ),
           child: TextFormField(
+            keyboardType: TextInputType.url,
             validator: (value) {
               if (value!.trim().isEmpty) {
                 setState(() {
@@ -380,7 +381,17 @@ class YoutubeVideoCard extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        [ (content.duration!.length > 2)? content.duration : "00:${content.duration}", "${((content.views)/ 1000).toStringAsFixed(1)}K Views", "${((content.likes)/ 1000).toStringAsFixed(1)}K Likes"].join(' • '),
+                        [ 
+                          (content.duration!.length > 2)? content.duration : "00:${content.duration}",
+                          (content.views < 1000)? "${content.views} Views" 
+                            : (content.views < 1000000)? "${(content.views/1000).toStringAsFixed(1)}K Views" 
+                            : (content.views < 1000000000)? "${(content.views/1000000).toStringAsFixed(1)}M Views"
+                            : "${(content.views/1000000000).toStringAsFixed(1)}B Views",
+                          (content.likes < 1000)? "${content.likes} Likes" 
+                            : (content.likes < 1000000)? "${(content.likes/1000).toStringAsFixed(1)}K Likes" 
+                            : (content.likes < 1000000000)? "${(content.likes/1000000).toStringAsFixed(1)}M Likes"
+                            : "${(content.likes/1000000000).toStringAsFixed(1)}B Likes",
+                        ].join(' • '),
                         softWrap: true,
                         style: TextStyle(
                           fontSize: 11,
@@ -604,7 +615,7 @@ class ResolutionsRadio extends StatelessWidget {
   });
 
   final String label;
-  final double? size;
+  final dynamic size;
   final bool available;
   final bool selected;
   final int value;
