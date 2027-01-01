@@ -1,5 +1,6 @@
 import 'package:percent_indicator/percent_indicator.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:social_downloader/generated/l10n.dart';
 import "package:social_downloader/main.dart";
 import 'package:flutter/material.dart';
 
@@ -178,9 +179,10 @@ class _ContentFieldState extends State<ContentField> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = getCurrentColors(context);
     Color primaryBlue = getAppColor(appColors["brand"]["primary"])!;
     Color labelBlue = getAppColor(appColors["brand"]["primary"])!;
-    Color backgroundColor = getAppColor(appColors[appTheme]["input_fill"])!;
+    Color backgroundColor = getAppColor(colors["input_fill"])!;
     Color errorRed = Color(0xFFE53935);
 
     return Column(
@@ -203,14 +205,14 @@ class _ContentFieldState extends State<ContentField> {
               if (value!.trim().isEmpty) {
                 setState(() {
                   hasError = true;
-                  _error = "the field is empty";
+                  _error = S.of(context).EmptyField;
                 });
                 return _error;
               }
               else if(!widget.isValid(value)) {
                 setState(() {
                   hasError = true;
-                  _error = "Enter valid Link";
+                  _error = S.of(context).EmptyField;
                 });
                 return _error;
               }
@@ -227,7 +229,7 @@ class _ContentFieldState extends State<ContentField> {
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight(400),
-              color: getAppColor(appColors[appTheme]["text_primary"])
+              color: getAppColor(colors["text_primary"])
             ),
             decoration:  InputDecoration(
               labelText: widget.label,
@@ -293,6 +295,7 @@ class ContentButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = getCurrentColors(context);
     return Container(
       height: 48,
       alignment: Alignment.center,
@@ -301,7 +304,7 @@ class ContentButton extends StatelessWidget {
         color: getAppColor(appColors["brand"]["primary"]),
       ),
       child: Text(
-        "Send URL",
+        S.of(context).SendURL,
         style: TextStyle(
           fontSize: 15,
           fontWeight: FontWeight(700),
@@ -319,44 +322,48 @@ class YoutubeVideoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = getCurrentColors(context);
     return Card(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: getAppColor(appColors[appTheme]["border"])!,
+          color: getAppColor(colors["border"])!,
           width: 1,
         )
       ),
-      color: getAppColor(appColors[appTheme]["surface_card"]),
+      color: getAppColor(colors["surface_card"]),
       child: SizedBox(
         height: 104,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 12),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
                
-              Container(
-                height: 64,
-                width: 112,
-                decoration: BoxDecoration(
-                  color: getAppColor(appColors[appTheme]["thumbnail_placeholder"]),
-                  borderRadius: BorderRadius.circular(10)
-                ),
-                child: (content.thumbnail == null || content.thumbnail!.isEmpty)?
-                SizedBox()
-                : ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: Image.network(
-                    content.thumbnail!,
-                    fit: BoxFit.fitHeight,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Container(
+                  height: 64,
+                  width: 112,
+                  decoration: BoxDecoration(
+                    color: getAppColor(colors["thumbnail_placeholder"]),
+                    borderRadius: BorderRadius.circular(10)
+                  ),
+                  child: (content.thumbnail == null || content.thumbnail!.isEmpty)?
+                  SizedBox()
+                  : ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.network(
+                      content.thumbnail!,
+                      fit: BoxFit.fitHeight,
+                    ),
                   ),
                 ),
               ) ,
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 0, 0),
+                  padding: isArabic()? EdgeInsets.fromLTRB(6, 0, 0, 0) : EdgeInsets.fromLTRB(0, 0, 6, 0),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -368,7 +375,7 @@ class YoutubeVideoCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight(700),
-                          color: getAppColor(appColors[appTheme]["text_primary"]),
+                          color: getAppColor(colors["text_primary"]),
                         ),
                       ),
                       Text(
@@ -377,26 +384,26 @@ class YoutubeVideoCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight(600),
-                          color: getAppColor(appColors[appTheme]["text_secondary"]),
+                          color: getAppColor(colors["text_secondary"]),
                         ),
                       ),
                       Text(
                         [ 
                           (content.duration!.length > 2)? content.duration : "00:${content.duration}",
-                          (content.views < 1000)? "${content.views} Views" 
-                            : (content.views < 1000000)? "${(content.views/1000).toStringAsFixed(1)}K Views" 
-                            : (content.views < 1000000000)? "${(content.views/1000000).toStringAsFixed(1)}M Views"
-                            : "${(content.views/1000000000).toStringAsFixed(1)}B Views",
-                          (content.likes < 1000)? "${content.likes} Likes" 
-                            : (content.likes < 1000000)? "${(content.likes/1000).toStringAsFixed(1)}K Likes" 
-                            : (content.likes < 1000000000)? "${(content.likes/1000000).toStringAsFixed(1)}M Likes"
-                            : "${(content.likes/1000000000).toStringAsFixed(1)}B Likes",
+                          (content.views < 1000)? "${content.views} ${S.of(context).Views}" 
+                            : (content.views < 1000000)? "${(content.views/1000).toStringAsFixed(1)}K ${S.of(context).Views}" 
+                            : (content.views < 1000000000)? "${(content.views/1000000).toStringAsFixed(1)}M ${S.of(context).Views}"
+                            : "${(content.views/1000000000).toStringAsFixed(1)}B ${S.of(context).Views}",
+                          (content.likes < 1000)? "${content.likes} ${S.of(context).Likes}" 
+                            : (content.likes < 1000000)? "${(content.likes/1000).toStringAsFixed(1)}K ${S.of(context).Likes}" 
+                            : (content.likes < 1000000000)? "${(content.likes/1000000).toStringAsFixed(1)}M ${S.of(context).Likes}"
+                            : "${(content.likes/1000000000).toStringAsFixed(1)}B ${S.of(context).Likes}",
                         ].join(' • '),
                         softWrap: true,
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight(400),
-                          color: getAppColor(appColors[appTheme]["text_secondary"]),
+                          color: getAppColor(colors["text_secondary"]),
                         ),
                       ),
                     ],
@@ -418,141 +425,142 @@ class ShortVideoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = getCurrentColors(context);
     return Card(
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: getAppColor(appColors[appTheme]["border"])!,
+          color: getAppColor(colors["border"])!,
           width: 1,
         )
       ),
-      color: getAppColor(appColors[appTheme]["surface_card"]),
+      color: getAppColor(colors["surface_card"]),
       child: SizedBox(
         height: 144,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 12),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
                
-              Container(
-                height: 112,
-                width: 80,
-                decoration: BoxDecoration(
-                  color: getAppColor(appColors[appTheme]["thumbnail_placeholder"]),
-                  borderRadius: BorderRadius.circular(10)
-                ),
-                child: (content.thumbnail == null || content.thumbnail!.isEmpty)?
-                SizedBox()
-                : ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: Image.network(
-                    content.thumbnail!,
-                    fit: BoxFit.fitHeight,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Container(
+                  height: 112,
+                  width: 80,
+                  decoration: BoxDecoration(
+                    color: getAppColor(colors["thumbnail_placeholder"]),
+                    borderRadius: BorderRadius.circular(10)
+                  ),
+                  child: (content.thumbnail == null || content.thumbnail!.isEmpty)?
+                  SizedBox()
+                  : ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.network(
+                      content.thumbnail!,
+                      fit: BoxFit.fitHeight,
+                    ),
                   ),
                 ),
               ) ,
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 0, 0, 0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        content.title!,
-                        softWrap: true,
-                        maxLines: 2,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight(700),
-                          color: getAppColor(appColors[appTheme]["text_primary"]),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      content.title!,
+                      softWrap: true,
+                      maxLines: 2,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight(700),
+                        color: getAppColor(colors["text_primary"]),
+                      ),
+                    ),
+                    Text(
+                      softWrap: true,
+                      content.contentChannel!,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight(600),
+                        color: getAppColor(colors["text_secondary"]),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Padding(
+                          padding: isArabic()? EdgeInsets.fromLTRB(6, 0, 0, 0) : EdgeInsets.fromLTRB(0, 0, 6, 0),
+                          child: SvgPicture.asset(
+                            "assets/icon/svg/clock.svg",
+                            height: 15,
+                            width: 15,
+                            colorFilter: ColorFilter.mode(getAppColor(colors["text_secondary"])!, BlendMode.srcIn),
+                          ),
                         ),
-                      ),
-                      Text(
-                        softWrap: true,
-                        content.contentChannel!,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight(600),
-                          color: getAppColor(appColors[appTheme]["text_secondary"]),
+                        Text(
+                          (content.duration!.length > 2)? content.duration! : "00:${content.duration}",
+                          softWrap: true,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight(400),
+                            color: getAppColor(colors["text_secondary"]),
+                          ),
                         ),
-                      ),
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(0, 0, 6, 0),
-                            child: SvgPicture.asset(
-                              "assets/icon/svg/clock.svg",
-                              height: 15,
-                              width: 15,
-                              colorFilter: ColorFilter.mode(getAppColor(appColors[appTheme]["text_secondary"])!, BlendMode.srcIn),
-                            ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Padding(
+                          padding: isArabic()? EdgeInsets.fromLTRB(6, 0, 0, 0) : EdgeInsets.fromLTRB(0, 0, 6, 0),
+                          child: SvgPicture.asset(
+                            "assets/icon/svg/eye.svg",
+                            height: 15,
+                            width: 15,
+                            colorFilter: ColorFilter.mode(getAppColor(colors["text_secondary"])!, BlendMode.srcIn),
                           ),
-                          Text(
-                            (content.duration!.length > 2)? content.duration! : "00:${content.duration}",
-                            softWrap: true,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight(400),
-                              color: getAppColor(appColors[appTheme]["text_secondary"]),
-                            ),
+                        ),
+                        Text(
+                          (content.views < 1000)? "${content.views} ${S.of(context).Views}" 
+                          : (content.views < 1000000)? "${(content.views/1000).toStringAsFixed(1)}K ${S.of(context).Views}" 
+                          : (content.views < 1000000000)? "${(content.views/1000000).toStringAsFixed(1)}M ${S.of(context).Views}"
+                          : "${(content.views/1000000000).toStringAsFixed(1)}B ${S.of(context).Views}",
+                          softWrap: true,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight(400),
+                            color: getAppColor(colors["text_secondary"]),
                           ),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(0, 0, 6, 0),
-                            child: SvgPicture.asset(
-                              "assets/icon/svg/eye.svg",
-                              height: 15,
-                              width: 15,
-                              colorFilter: ColorFilter.mode(getAppColor(appColors[appTheme]["text_secondary"])!, BlendMode.srcIn),
-                            ),
+                        ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Padding(
+                          padding: isArabic()? EdgeInsets.fromLTRB(6, 0, 0, 0) : EdgeInsets.fromLTRB(0, 0, 6, 0),
+                          child: SvgPicture.asset(
+                            "assets/icon/svg/heart.svg",
+                            height: 15,
+                            width: 15,
+                            colorFilter: ColorFilter.mode(getAppColor(colors["text_secondary"])!, BlendMode.srcIn),
                           ),
-                          Text(
-                            (content.views < 1000)? "${content.views} Views" 
-                            : (content.views < 1000000)? "${(content.views/1000).toStringAsFixed(1)}K Views" 
-                            : (content.views < 1000000000)? "${(content.views/1000000).toStringAsFixed(1)}M Views"
-                            : "${(content.views/1000000000).toStringAsFixed(1)}B Views",
-                            softWrap: true,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight(400),
-                              color: getAppColor(appColors[appTheme]["text_secondary"]),
-                            ),
+                        ),
+                        Text(
+                          (content.likes < 1000)? "${content.likes} ${S.of(context).Likes}" 
+                          : (content.likes < 1000000)? "${(content.likes/1000).toStringAsFixed(1)}K ${S.of(context).Likes}" 
+                          : (content.likes < 1000000000)? "${(content.likes/1000000).toStringAsFixed(1)}M ${S.of(context).Likes}"
+                          : "${(content.likes/1000000000).toStringAsFixed(1)}B ${S.of(context).Likes}",
+                          softWrap: true,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight(400),
+                            color: getAppColor(colors["text_secondary"]),
                           ),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(0, 0, 6, 0),
-                            child: SvgPicture.asset(
-                              "assets/icon/svg/heart.svg",
-                              height: 15,
-                              width: 15,
-                              colorFilter: ColorFilter.mode(getAppColor(appColors[appTheme]["text_secondary"])!, BlendMode.srcIn),
-                            ),
-                          ),
-                          Text(
-                            (content.likes < 1000)? "${content.likes} Likes" 
-                            : (content.likes < 1000000)? "${(content.likes/1000).toStringAsFixed(1)}K Likes" 
-                            : (content.likes < 1000000000)? "${(content.likes/1000000).toStringAsFixed(1)}M Likes"
-                            : "${(content.likes/1000000000).toStringAsFixed(1)}B Likes",
-                            softWrap: true,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight(400),
-                              color: getAppColor(appColors[appTheme]["text_secondary"]),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               )
             ],
@@ -570,6 +578,7 @@ class EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = getCurrentColors(context);
     return Container(
       alignment: Alignment.center,
       height: 400,
@@ -581,19 +590,19 @@ class EmptyState extends StatelessWidget {
           SvgPicture.asset("assets/images/illustrations/empty_state_light.svg")
           : SvgPicture.asset("assets/images/illustrations/empty_state_dark.svg"),
           Text(
-            "Paste an $platform link above",
+            S.of( context).EmptyStateLabelPrimary(platform),
             style: TextStyle(
-              fontSize: 15,
+              fontSize: isArabic()? 19 : 15,
               fontWeight: FontWeight.w600,
-              color: getAppColor(appColors[appTheme]["text_primary"]),
+              color: getAppColor(colors["text_primary"]),
             ),
           ),
           Text(
-            "to get started",
+            S.of(context).EmptyStateLabelSecondary,
             style: TextStyle(
-              fontSize: 15,
+              fontSize: isArabic()? 19 : 15,
               fontWeight: FontWeight.w400,
-              color: getAppColor(appColors[appTheme]["text_secondary"]),
+              color: getAppColor(colors["text_secondary"]),
             ),
           ),
         ],
@@ -624,11 +633,12 @@ class ResolutionsRadio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = getCurrentColors(context);
     return Container(
       // duration: const Duration(milliseconds: 200),
       height: 34,
       decoration: BoxDecoration(
-        color: selected? getAppColor(appColors[appTheme]["accent_tint"]) : Colors.transparent,
+        color: selected? getAppColor(colors["accent_tint"]) : Colors.transparent,
         border: Border.all(
           color: Colors.transparent,
           width: 0,
@@ -639,9 +649,9 @@ class ResolutionsRadio extends StatelessWidget {
         customBorder: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
         ),
-        splashColor: getAppColor(appColors[appTheme]["border"]),
-        hoverColor: getAppColor(appColors[appTheme]["border"]),
-        highlightColor: getAppColor(appColors[appTheme]["border"]),
+        splashColor: getAppColor(colors["border"]),
+        hoverColor: getAppColor(colors["border"]),
+        highlightColor: getAppColor(colors["border"]),
         onTap: () {
           if (available) {
             onChanged!(value);
@@ -666,7 +676,7 @@ class ResolutionsRadio extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600 ,
-                      color: available? getAppColor(appColors[appTheme]["text_primary"]) : getAppColor(appColors[appTheme]["text_hint_disabled"])
+                      color: available? getAppColor(colors["text_primary"]) : getAppColor(colors["text_hint_disabled"])
                     ),
                   ),
                 )
@@ -675,11 +685,11 @@ class ResolutionsRadio extends StatelessWidget {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
               child: Text(
-                available? "${size.toString()} MB" : "Not Available",
+                available? "${size.toString()} MB" : S.of(context).NotAvailable,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w400 ,
-                  color: getAppColor(appColors[appTheme]["text_secondary"]),
+                  color: getAppColor(colors["text_secondary"]),
                 ),
               ),
             )
@@ -695,6 +705,7 @@ class DownloadVideoButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = getCurrentColors(context);
     return Container(
       alignment: Alignment.center,
       height: 48,
@@ -703,7 +714,7 @@ class DownloadVideoButton extends StatelessWidget {
         color: getAppColor(appColors["brand"]["primary"]),
       ),
       child: Text(
-        "Download Video",
+        S.of(context).DownloadVideo,
         style: TextStyle(
           fontSize: 15,
           fontWeight: FontWeight(700),
@@ -719,23 +730,24 @@ class DownloadAudioButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = getCurrentColors(context);
     return Container(
       height: 48,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: getAppColor(appColors[appTheme]["border"])!,
+          color: getAppColor(colors["border"])!,
           width: 1,
         ),
-        color: getAppColor(appColors[appTheme]["accent_tint"]),
+        color: getAppColor(colors["accent_tint"]),
       ),
       child: Text(
-        "Download Audio",
+        S.of(context).DownloadAudio,
         style: TextStyle(
           fontSize: 15,
           fontWeight: FontWeight(700),
-          color: getAppColor(appColors[appTheme]["text_primary"]),
+          color: getAppColor(colors["text_primary"]),
         ),
       )
     );
@@ -756,13 +768,14 @@ class DownloadProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = getCurrentColors(context);
     return Card(
       clipBehavior: Clip.antiAlias,
-      color: getAppColor(appColors[appTheme]["surface_card"]),
+      color: getAppColor(colors["surface_card"]),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
         side: BorderSide(
-          color: getAppColor(appColors[appTheme]["border"])!,
+          color: getAppColor(colors["border"])!,
           width: 1,
         )
       ),
@@ -775,7 +788,7 @@ class DownloadProgressBar extends StatelessWidget {
             LinearPercentIndicator(
               percent: progress,
               progressColor: getAppColor(appColors["brand"]["primary"])!,
-              backgroundColor: getAppColor(appColors[appTheme]["background"]),
+              backgroundColor: getAppColor(colors["background"]),
               barRadius: Radius.circular(10.0),
             ),
             Padding(
@@ -788,7 +801,7 @@ class DownloadProgressBar extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      color: getAppColor(appColors[appTheme]["text_secondary"])
+                      color: getAppColor(colors["text_secondary"])
                     ),
                   ),
                   Text(
@@ -796,7 +809,7 @@ class DownloadProgressBar extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      color: getAppColor(appColors[appTheme]["text_secondary"])
+                      color: getAppColor(colors["text_secondary"])
                     ),
                   ),
                 ],

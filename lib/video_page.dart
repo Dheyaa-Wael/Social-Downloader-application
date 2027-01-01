@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:social_downloader/generated/l10n.dart';
 import 'package:social_downloader/main.dart';
 import 'gemini_service.dart';
 
@@ -34,7 +35,9 @@ class _VideoPageState extends State<VideoPage> {
   String? _error;
   bool _loading = false;
   final FocusNode _focusNode = FocusNode();
+  final FocusNode _qfocusNode = FocusNode();
   bool _isFocused = false;
+  bool _isqFocused = false;
 
   @override
   void initState() {
@@ -44,6 +47,11 @@ class _VideoPageState extends State<VideoPage> {
         _isFocused = _focusNode.hasFocus;
       });
     });
+    _qfocusNode.addListener(() {
+      setState(() {
+        _isqFocused = _qfocusNode.hasFocus;
+      });
+    });
   }
 
   @override
@@ -51,6 +59,7 @@ class _VideoPageState extends State<VideoPage> {
     _url.dispose();
     _question.dispose();
     _focusNode.dispose();
+    _qfocusNode.dispose();
     super.dispose();
   }
 
@@ -60,9 +69,9 @@ class _VideoPageState extends State<VideoPage> {
 
     String? problem;
     if (GeminiService.videoId(_url.text) == null) {
-      problem = 'Enter a valid YouTube video URL.';
+      problem = S.of(context).AIProblem1;
     } else if (widget.needsQuestion && question.isEmpty) {
-      problem = 'Write your question about the video.';
+      problem = S.of(context).AIProblem2;
     }
     if (problem != null) {
       setState(() => _error = problem);
@@ -108,6 +117,7 @@ class _VideoPageState extends State<VideoPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = getCurrentColors(context);
     return Scaffold(
       appBar: PageAppBar(
         pageIcon: widget.icon,
@@ -121,7 +131,7 @@ class _VideoPageState extends State<VideoPage> {
           AnimatedContainer(
             duration: const Duration(milliseconds: 150),
             decoration: BoxDecoration(
-              color: getAppColor(appColors[appTheme]["input_fill"])!,
+              color: getAppColor(colors["input_fill"])!,
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: _isFocused ? getAppColor(appColors["brand"]["primary"])! : Colors.transparent,
@@ -132,12 +142,12 @@ class _VideoPageState extends State<VideoPage> {
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16,0,0,0),
+                  padding: isArabic()? EdgeInsets.only(right: 16) : EdgeInsets.only(left: 16),
                   child: SvgPicture.asset(
                     "assets/icon/svg/link.svg",
                     height: 20,
                     width: 20,
-                    colorFilter: ColorFilter.mode(getAppColor(appColors[appTheme]["text_secondary"])!, BlendMode.srcIn),
+                    colorFilter: ColorFilter.mode(getAppColor(colors["text_secondary"])!, BlendMode.srcIn),
                   ),
                 ),
                 Expanded(
@@ -149,10 +159,10 @@ class _VideoPageState extends State<VideoPage> {
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight(400),
-                      color: getAppColor(appColors[appTheme]["text_primary"])
+                      color: getAppColor(colors["text_primary"])
                     ),
                     decoration:  InputDecoration(
-                      labelText: 'YouTube video URL',   
+                      labelText: S.of(context).LabelURL(S.of(context).YouTube),  
                       floatingLabelBehavior: FloatingLabelBehavior.auto,
                           
                       labelStyle: TextStyle(
@@ -183,10 +193,10 @@ class _VideoPageState extends State<VideoPage> {
             AnimatedContainer(
               duration: const Duration(milliseconds: 150),
               decoration: BoxDecoration(
-                color: getAppColor(appColors[appTheme]["input_fill"])!,
+                color: getAppColor(colors["input_fill"])!,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: _isFocused ? getAppColor(appColors["brand"]["primary"])! : Colors.transparent,
+                  color: _isqFocused ? getAppColor(appColors["brand"]["primary"])! : Colors.transparent,
                   width: 1.5,
                 ),
               ),
@@ -194,27 +204,27 @@ class _VideoPageState extends State<VideoPage> {
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16,0,0,0),
+                    padding: isArabic()? EdgeInsets.only(right: 16) : EdgeInsets.only(left: 16),
                     child: SvgPicture.asset(
                       "assets/icon/svg/help.svg",
                       height: 20,
                       width: 20,
-                      colorFilter: ColorFilter.mode(getAppColor(appColors[appTheme]["text_secondary"])!, BlendMode.srcIn),
+                      colorFilter: ColorFilter.mode(getAppColor(colors["text_secondary"])!, BlendMode.srcIn),
                     ),
                   ),
                   Expanded(
                     child: TextField(
-                      controller: _url,
+                      controller: _question,
                       keyboardType: TextInputType.url,
-                      focusNode: _focusNode,
+                      focusNode: _qfocusNode,
                       cursorColor: getAppColor(appColors["brand"]["primary"])!,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight(400),
-                        color: getAppColor(appColors[appTheme]["text_primary"])
+                        color: getAppColor(colors["text_primary"])
                       ),
                       decoration:  InputDecoration(
-                        labelText: 'Your question',   
+                        labelText: S.of(context).question,
                         floatingLabelBehavior: FloatingLabelBehavior.auto,
                             
                         labelStyle: TextStyle(
@@ -264,10 +274,10 @@ class _VideoPageState extends State<VideoPage> {
           SizedBox(height: 20),
           if (_loading) Center(
             child: ProgressSpinner(
-              label: "Generating...", 
+              label: S.of(context).Generating,
               color: getAppColor(appColors["brand"]["primary"])!, 
               secondcolor: appTheme == "light"? getAppColor(appColors["dark"]["background"]) : getAppColor(appColors["light"]["background"]),
-              thirdcolor: getAppColor(appColors[appTheme]["accent_tint"]),
+              thirdcolor: getAppColor(colors["accent_tint"]),
             )
           ),
           if (_error != null)
@@ -275,11 +285,11 @@ class _VideoPageState extends State<VideoPage> {
                 style: TextStyle(color: Theme.of(context).colorScheme.error)),
           if (_result.isNotEmpty)
             Card(
-              color: getAppColor(appColors[appTheme]["surface_card"]),
+              color: getAppColor(colors["surface_card"]),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
                 side: BorderSide(
-                  color: getAppColor(appColors[appTheme]["border"])!,
+                  color: getAppColor(colors["border"])!,
                   width: 1,
                 )
               ),
@@ -292,11 +302,11 @@ class _VideoPageState extends State<VideoPage> {
                       alignment: Alignment.centerLeft,
                       child: Card(
                         clipBehavior: Clip.antiAlias,
-                        color: getAppColor(appColors[appTheme]["surface_card"]),
+                        color: getAppColor(colors["surface_card"]),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                           side: BorderSide(
-                            color: getAppColor(appColors[appTheme]["border"])!,
+                            color: getAppColor(colors["border"])!,
                             width: 1,
                           )
                         ),
@@ -304,7 +314,7 @@ class _VideoPageState extends State<VideoPage> {
                           onTap: () {
                             Clipboard.setData(ClipboardData(text: _result));
                             ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Copied')));
+                                 SnackBar(content: Text(S.of(context).Copied)));
                           },
                           child: Container(
                             height: 44,
@@ -321,7 +331,7 @@ class _VideoPageState extends State<VideoPage> {
                                   colorFilter: ColorFilter.mode(getAppColor(appColors["dark"]["text_primary"])!, BlendMode.srcIn),
                                 ),
                                 Text(
-                                  "Copy",
+                                  S.of(context).Copy,
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight(600),

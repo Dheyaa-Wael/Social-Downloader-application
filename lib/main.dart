@@ -4,6 +4,14 @@ import 'package:flutter_svg/svg.dart';
 import 'package:social_downloader/homepage.dart';
 import 'package:flutter/services.dart';
 import 'package:loading_animation_widget/loading_animation_widget.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'generated/l10n.dart';
+import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+bool isArabic() {
+  return Intl.getCurrentLocale() == "ar";
+}
 
 const channel = MethodChannel('downloader_bridge');
 Map<String,dynamic> appColors = {
@@ -48,12 +56,102 @@ Map<String,dynamic> appColors = {
     ]
   }
 };
-String appTheme = "dark";
+
+Map<String, dynamic> getCurrentColors(BuildContext context) {
+  final mode = Theme.of(context).brightness == Brightness.dark
+      ? "dark"
+      : "light";
+
+  return appColors[mode];
+}
+
+String get appTheme => appSettings.theme;
+bool? isDark;
+bool? islight;
+
 Color? getAppColor(String color) {
   return Color(int.parse("FF${color.substring(1)}",radix: 16));
 }
 
-void main() {
+ThemeData buildAppTheme(bool isDark) {
+  final mode = isDark ? "dark" : "light";
+  final colors = appColors[mode];
+
+  return ThemeData(
+    brightness: isDark ? Brightness.dark : Brightness.light,
+    fontFamily: "NunitoSans",
+
+    scaffoldBackgroundColor:
+        getAppColor(colors["background"]),
+
+    canvasColor:
+        getAppColor(colors["background"]),
+
+    cardTheme: CardThemeData(
+      elevation: 0,
+      color: getAppColor(colors["surface_card"]),
+    ),
+
+    appBarTheme: AppBarTheme(
+      backgroundColor: getAppColor(colors["background"]),
+      foregroundColor: getAppColor(colors["text_primary"]),
+      elevation: 0,
+    ),
+
+    textTheme: ThemeData(
+      brightness: isDark ? Brightness.dark : Brightness.light,
+    ).textTheme.apply(
+      bodyColor: getAppColor(colors["text_primary"]),
+      displayColor: getAppColor(colors["text_primary"]),
+    ),
+
+    iconTheme: IconThemeData(
+      color: getAppColor(colors["text_primary"]),
+    ),
+
+    dividerTheme: DividerThemeData(
+      color: getAppColor(colors["border"]),
+    ),
+
+    radioTheme: RadioThemeData(
+      fillColor: WidgetStateProperty.resolveWith<Color?>(
+        (states) {
+          if (states.contains(WidgetState.selected)) {
+            return getAppColor(appColors["brand"]["primary"]);
+          }
+
+          if (states.contains(WidgetState.disabled)) {
+            return getAppColor(colors["border"]);
+          }
+
+          return getAppColor(colors["text_hint_disabled"]);
+        },
+      ),
+    ),
+
+    snackBarTheme: const SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+    ),
+
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      },
+    ),
+  );
+}
+final appSettings = AppSettings();
+void main() async {
+  SharedPreferences sharedPreferences = await SharedPreferences.getInstance();
+  if (sharedPreferences.getInt("languageIndex") == null) {
+    sharedPreferences.setInt("languageIndex",0);
+  }
+  if (sharedPreferences.getInt("themeIndex") == null) {
+    sharedPreferences.setInt("themeIndex",0);
+  }
+  appSettings.themeIndex = sharedPreferences.getInt("themeIndex")!;
+  appSettings.languageIndex = sharedPreferences.getInt("languageIndex")!;
   runApp(const MyApp());
 }
 
@@ -62,48 +160,26 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Social Downloader',
-      theme: ThemeData(
-        snackBarTheme: SnackBarThemeData(
-          behavior: SnackBarBehavior.floating,
-        ),
-        radioTheme: RadioThemeData(
-          fillColor: WidgetStateProperty.resolveWith<Color?>(
-            (states) {
-              // Selected state
-              if (states.contains(WidgetState.selected)) {
-                return getAppColor(appColors["brand"]["primary"]);
-              }
-
-              // Optional: disabled state
-              if (states.contains(WidgetState.disabled)) {
-                return getAppColor(appColors[appTheme]["border"]);
-              }
-
-              // Not selected
-              return getAppColor(appColors[appTheme]["text_hint_disabled"]);
-            }
-          ),
-        ),
-        cardTheme: CardThemeData(
-          elevation: 0
-        ),
-        fontFamily: "NunitoSans",
-        scaffoldBackgroundColor: getAppColor(appColors[appTheme]["background"]),
-        canvasColor: getAppColor(appColors[appTheme]["background"]),
-        appBarTheme: AppBarTheme(
-          backgroundColor: getAppColor(appColors[appTheme]["background"]),
-        ),
-        pageTransitionsTheme: const PageTransitionsTheme(
-          builders: {
-            TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-            TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-          },
-        )
-      ),
-      color: getAppColor(appColors[appTheme]["background"]),
-      home: const HomePage (),
+    return ListenableBuilder(
+      listenable: appSettings,
+      builder: (context, child) { 
+        final colors = getCurrentColors(context);
+        return MaterialApp(
+          locale: appSettings.locale,
+          themeMode: appSettings.themeMode,
+          localizationsDelegates: [
+            S.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: S.delegate.supportedLocales,
+          title: 'Social Downloader',
+          theme: buildAppTheme(false),
+          darkTheme: buildAppTheme(true),
+          home: const HomePage (),
+        );
+      }
     );
   }
 }
@@ -120,6 +196,7 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget{
 
   @override
   Widget build(BuildContext context) {
+    final colors = getCurrentColors(context);
     return AppBar(
       automaticallyImplyLeading: false,
       title: Row(
@@ -128,11 +205,20 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget{
             onTap: () {
               Navigator.of(context).pop();
             },
-            child: SvgPicture.asset(
+            child: isArabic()? Transform.flip(
+              flipX: true,
+              child: SvgPicture.asset(
+                "assets/icon/svg/arrow_left.svg",
+                height: 24,
+                width: 24,
+                colorFilter: ColorFilter.mode(getAppColor(colors["text_primary"])!, BlendMode.srcIn),
+              ),
+            ) 
+            : SvgPicture.asset(
               "assets/icon/svg/arrow_left.svg",
               height: 24,
               width: 24,
-              colorFilter: ColorFilter.mode(getAppColor(appColors[appTheme]["text_primary"])!, BlendMode.srcIn),
+              colorFilter: ColorFilter.mode(getAppColor(colors["text_primary"])!, BlendMode.srcIn),
             ),
           ),
           Padding(
@@ -147,9 +233,9 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget{
           Text(
             pageName!,
             style: TextStyle(
-              fontSize: 20,
+              fontSize: isArabic()? 24 : 20,
               fontWeight: FontWeight(700),
-              color: getAppColor(appColors[appTheme]["text_primary"])
+              color: getAppColor(colors["text_primary"])
             ),
           )
         ],
@@ -174,6 +260,7 @@ class ProgressSpinner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = getCurrentColors(context);
     return Container(
       alignment: Alignment.center,
       height: 400,
@@ -193,13 +280,67 @@ class ProgressSpinner extends StatelessWidget {
           Text(
             label,
             style: TextStyle(
-              fontSize: 15,
+              fontSize: isArabic()? 19 : 15,
               fontWeight: FontWeight.w700,
-              color: getAppColor(appColors[appTheme]["text_secondary"]),
+              color: getAppColor(colors["text_secondary"]),
             ),
           )
         ],
       ),
     );
+  }
+}
+
+class AppSettings extends ChangeNotifier {
+
+  int languageIndex = 0;
+
+  final List<Locale> languages = [
+    const Locale('en'),
+    const Locale('ar'),
+  ];
+
+  Locale get locale => languages[languageIndex];
+
+  int themeIndex = 0;
+
+  final List<ThemeMode> themes = [
+    ThemeMode.light,
+    ThemeMode.system,
+    ThemeMode.dark,
+  ];
+
+  ThemeMode get themeMode => themes[themeIndex];
+
+  String get theme {
+    switch (themeMode) {
+      case ThemeMode.light:
+        return "light";
+      case ThemeMode.dark:
+        return "dark";
+      case ThemeMode.system:
+        return WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+                Brightness.dark
+            ? "dark"
+            : "light";
+    }
+  }
+
+  void changeLanguage(int index) {
+    if (index < 0 || index >= languages.length) return;
+
+    if (languageIndex == index) return;
+
+    languageIndex = index;
+    notifyListeners();
+  }
+
+  void changeTheme(int index) {
+    if (index < 0 || index >= themes.length) return;
+
+    if (themeIndex == index) return;
+
+    themeIndex = index;
+    notifyListeners();
   }
 }

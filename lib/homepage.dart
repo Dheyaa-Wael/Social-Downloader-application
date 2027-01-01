@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:social_downloader/generated/l10n.dart';
 import 'package:social_downloader/instagram_page.dart';
 import 'package:social_downloader/tiktok_page.dart';
 import 'package:social_downloader/main.dart';
+import 'settings_page.dart';
 import 'youtube_page.dart';
 import 'speech_to_text_page.dart';
 import 'translate_page.dart';
@@ -14,14 +16,17 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = getCurrentColors(context);
     return Scaffold(
       appBar: AppBar(
         title: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10),
           child: Row(
+            textDirection: TextDirection.ltr,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
+                textDirection: TextDirection.ltr,
                 children: [
                   Padding(
                     padding: const EdgeInsets.fromLTRB(0, 0, 10, 0),
@@ -35,7 +40,7 @@ class HomePage extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight(700),
-                      color: getAppColor(appColors[appTheme]["text_primary"]!)
+                      color: getAppColor(colors["text_primary"]!)
                     ),
                   ),
                   Padding(
@@ -46,20 +51,20 @@ class HomePage extends StatelessWidget {
               ),
               Card(
                 clipBehavior: Clip.antiAlias,
-                color: getAppColor(appColors[appTheme]["surface_card"]),
+                color: getAppColor(colors["surface_card"]),
                 shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
                 side: BorderSide(
-                  color: getAppColor(appColors[appTheme]["border"])!,
+                  color: getAppColor(colors["border"])!,
                   width: 1,
                 )
               ),
                 child: InkWell(
-                  splashColor: getAppColor(appColors[appTheme]["border"]),
-                  hoverColor: getAppColor(appColors[appTheme]["border"]),
-                  highlightColor: getAppColor(appColors[appTheme]["border"]),
+                  splashColor: getAppColor(colors["border"]),
+                  hoverColor: getAppColor(colors["border"]),
+                  highlightColor: getAppColor(colors["border"]),
                   onTap: () {
-                    
+                    Navigator.of(context).push(MaterialPageRoute(builder: (context) => SettingsPage(),));
                   },
                   child: SizedBox(
                     width: 40,
@@ -69,7 +74,7 @@ class HomePage extends StatelessWidget {
                         "assets/icon/svg/settings.svg",
                         width: 20,
                         height: 20,
-                        colorFilter: ColorFilter.mode(getAppColor(appColors[appTheme]["text_primary"])!, BlendMode.srcIn),
+                        colorFilter: ColorFilter.mode(getAppColor(colors["text_primary"])!, BlendMode.srcIn),
                       )
                     )
                   ),
@@ -86,11 +91,11 @@ class HomePage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(0,32,0,8),
               child: Text(
-                "Supported Platforms",
+                S.of(context).SupportedPlatforms,
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight(700),
-                  color: getAppColor(appColors[appTheme]["text_secondary"])
+                  fontSize: isArabic()? 18 : 14,
+                  fontWeight: isArabic()? FontWeight(500) : FontWeight(700),
+                  color: getAppColor(colors["text_secondary"])
                 ),
               ),
             ),
@@ -98,17 +103,17 @@ class HomePage extends StatelessWidget {
               spacing: 6,
               children: [
                 Expanded(child: PlatformCard(
-                  platformName: "YouTube",
+                  platformName: S.of(context).YouTube,
                   brandLogo: "assets/images/brand-logos/youtube.svg",
                   platformPage: YoutubePage(),
                 )),
                 Expanded(child: PlatformCard(
-                  platformName: "TikTok",
+                  platformName: S.of(context).TikTok,
                   brandLogo: appTheme == "light"? "assets/images/brand-logos/tiktok_for_light_mode.svg" : "assets/images/brand-logos/tiktok_for_dark_mode.svg",
                   platformPage: TiktokPage(),
                 )),
                 Expanded(child: PlatformCard(
-                  platformName: "Instagram",
+                  platformName: S.of(context).Instagram,
                   brandLogo: "assets/images/brand-logos/instagram.svg",
                   platformPage: InstagramPage(),
                 )),
@@ -117,21 +122,21 @@ class HomePage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(0,24,0,8),
               child: Text(
-                "AI Tools",
+                S.of(context).AITools,
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight(700),
-                  color: getAppColor(appColors[appTheme]["text_secondary"])
+                  fontSize: isArabic()? 18 : 14,
+                  fontWeight: isArabic()? FontWeight(500) : FontWeight(700),
+                  color: getAppColor(colors["text_secondary"])
                 ),
               ),
             ),
             Column(
               spacing: 6,
               children: [
-                AiToolCard(toolName: "Speech to Text", toolIcon: "assets/icon/svg/file_text.svg",toolPage: SpeechToTextPage(),),
-                AiToolCard(toolName: "Translate", toolIcon: "assets/icon/svg/languages.svg",toolPage: TranslatePage(),),
-                AiToolCard(toolName: "Summary", toolIcon: "assets/icon/svg/text_align_start.svg",toolPage: SummaryPage(),),
-                AiToolCard(toolName: "Ask", toolIcon: "assets/icon/svg/message_square.svg",toolPage: AskPage(),),
+                AiToolCard(toolName: S.of(context).SpeechtoText, toolIcon: "assets/icon/svg/file_text.svg",toolPage: SpeechToTextPage(),),
+                AiToolCard(toolName: S.of(context).Translate, toolIcon: "assets/icon/svg/languages.svg",toolPage: TranslatePage(),),
+                AiToolCard(toolName: S.of(context).Summary, toolIcon: "assets/icon/svg/text_align_start.svg",toolPage: SummaryPage(),),
+                AiToolCard(toolName: S.of(context).Ask, toolIcon: "assets/icon/svg/message_square.svg",toolPage: AskPage(),),
               ],
             )
           ],
@@ -155,17 +160,18 @@ class PlatformCard extends StatelessWidget{
 
   @override
   Widget build(BuildContext context) {
+    final colors = getCurrentColors(context);
     return Card(
       clipBehavior: Clip.antiAlias,
-      color: getAppColor(appColors[appTheme]["surface_card"]),
+      color: getAppColor(colors["surface_card"]),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: getAppColor(appColors[appTheme]["border"])!)
+        side: BorderSide(color: getAppColor(colors["border"])!)
       ),
       child: InkWell(
-        splashColor: getAppColor(appColors[appTheme]["border"]),
-        hoverColor: getAppColor(appColors[appTheme]["border"]),
-        highlightColor: getAppColor(appColors[appTheme]["border"]),
+        splashColor: getAppColor(colors["border"]),
+        hoverColor: getAppColor(colors["border"]),
+        highlightColor: getAppColor(colors["border"]),
         onTap: () {
           Navigator.of(context).push(MaterialPageRoute(builder: (context) => platformPage,));
         },
@@ -184,9 +190,9 @@ class PlatformCard extends StatelessWidget{
               child: Text(
                 platformName,
                 style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight(600),
-                  color: getAppColor(appColors[appTheme]["text_primary"])
+                  fontSize: isArabic()? 18 : 14,
+                  fontWeight: isArabic()? FontWeight(400) : FontWeight(600),
+                  color: getAppColor(colors["text_primary"])
                 ),
               ),
             )
@@ -212,17 +218,18 @@ class AiToolCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = getCurrentColors(context);
     return Card(
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: getAppColor(appColors[appTheme]["border"])!,width: 1)
+        side: BorderSide(color: getAppColor(colors["border"])!,width: 1)
       ),
-      color: getAppColor(appColors[appTheme]["surface_card"]),
+      color: getAppColor(colors["surface_card"]),
       child: InkWell(
-        splashColor: getAppColor(appColors[appTheme]["border"]),
-        hoverColor: getAppColor(appColors[appTheme]["border"]),
-        highlightColor: getAppColor(appColors[appTheme]["border"]),
+        splashColor: getAppColor(colors["border"]),
+        hoverColor: getAppColor(colors["border"]),
+        highlightColor: getAppColor(colors["border"]),
         onTap: () {
           Navigator.of(context).push(MaterialPageRoute(builder: (context) => toolPage,));
         },
@@ -237,7 +244,7 @@ class AiToolCard extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    color: getAppColor(appColors[appTheme]["accent_tint"]),
+                    color: getAppColor(colors["accent_tint"]),
                     child: SizedBox(
                       height: 40,
                       width: 40,
@@ -255,20 +262,28 @@ class AiToolCard extends StatelessWidget {
                 Text(
                   toolName,
                   style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight(600),
-                    color: getAppColor(appColors[appTheme]["text_primary"]) 
+                    fontSize: isArabic()? 20 : 16,
+                    fontWeight: isArabic()? FontWeight(400) : FontWeight(600),
+                    color: getAppColor(colors["text_primary"]) 
                   ),
                 )
               ],
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(0,0,16,0),
-              child: SvgPicture.asset(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child:isArabic()? Transform.flip(
+                flipX: true,
+                child: SvgPicture.asset(
+                  "assets/icon/svg/chevron_right.svg",
+                  height: 24,
+                  width: 24,
+                  colorFilter: ColorFilter.mode(getAppColor(colors["text_primary"])!, BlendMode.srcIn),
+                ),
+              ) : SvgPicture.asset(
                 "assets/icon/svg/chevron_right.svg",
                 height: 24,
                 width: 24,
-                colorFilter: ColorFilter.mode(getAppColor(appColors[appTheme]["text_primary"])!, BlendMode.srcIn),
+                colorFilter: ColorFilter.mode(getAppColor(colors["text_primary"])!, BlendMode.srcIn),
               ),
             )
           ],

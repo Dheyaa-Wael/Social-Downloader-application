@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:social_downloader/generated/l10n.dart';
 import 'package:social_downloader/main.dart';
 import "package:social_downloader/download_page.dart";
 
@@ -46,10 +47,11 @@ class _YoutubePageState extends State<YoutubePage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = getCurrentColors(context);
     return Scaffold(
       appBar: PageAppBar(
         pageIcon: "assets/images/brand-logos/youtube.svg",
-        pageName: "YouTube Page",
+        pageName: S.of(context).YouTube
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 20),
@@ -62,7 +64,7 @@ class _YoutubePageState extends State<YoutubePage> {
                 child: ContentField(
                   content: youtube,
                   isValid: isYoutubeURL,
-                  label: "YouTube URL",
+                  label: S.of(context).LabelURL(S.of(context).YouTube),
                 ),
               ),
             ),
@@ -99,7 +101,7 @@ class _YoutubePageState extends State<YoutubePage> {
             Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
               child:gettinginfo? ProgressSpinner(
-                label: "Getting YouTube content information...", 
+                label: S.of(context).GettingInfo, 
                 color: getAppColor(appColors["platform_brand"]["youtube"])!,
                 secondcolor: getAppColor(appColors["light"]["surface_card"])!,
                 thirdcolor: getAppColor(appColors["dark"]["surface_card"])!,
@@ -113,11 +115,11 @@ class _YoutubePageState extends State<YoutubePage> {
                   Padding(
                     padding: const EdgeInsets.fromLTRB(0,12,0,0),
                     child: Text(
-                      "Select Resolution",
+                      S.of(context).SelectResolution,
                       style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight(700),
-                        color: getAppColor(appColors[appTheme]["text_secondary"])
+                        fontSize: isArabic()? 18 : 14,
+                        fontWeight: isArabic()? FontWeight(500) : FontWeight(700),
+                        color: getAppColor(colors["text_secondary"])
                       ),
                     ),
                   ),
@@ -125,11 +127,11 @@ class _YoutubePageState extends State<YoutubePage> {
                     shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: BorderSide(
-                      color: getAppColor(appColors[appTheme]["border"])!,
+                      color: getAppColor(colors["border"])!,
                       width: 1,
                     )
                   ),
-                  color: getAppColor(appColors[appTheme]["surface_card"]),
+                  color: getAppColor(colors["surface_card"]),
                     child: Padding(
                       padding: const EdgeInsets.all(8),
                       child: Column(
@@ -276,7 +278,7 @@ class _YoutubePageState extends State<YoutubePage> {
                               final filePath = download?['file_path'] as String?;
                               await channel.invokeMethod('scanMedia',{'path': filePath},);
                               // final message = await saveVideo(path!);
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("The video downloaded successfully"),duration: Duration(seconds: 5),));
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.of(context).VideoDownloaded),duration: Duration(seconds: 5),));
                               setState(() {
                                 hasInfo = false;
                                 downloading = false;
@@ -326,7 +328,7 @@ class _YoutubePageState extends State<YoutubePage> {
                               final filePath = download?['file_path'] as String?;
                               await channel.invokeMethod('scanMedia',{'path': filePath},);
                               // final message = await saveAudio(path!);
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("The audio downloaded successfully"),duration: Duration(seconds: 5),));
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.of(context).AudioDownloaded),duration: Duration(seconds: 5),));
                               setState(() {
                                 downloading = false;
                                 hasInfo = false;
@@ -357,7 +359,7 @@ class _YoutubePageState extends State<YoutubePage> {
                   )
                 ],
               ) 
-              : EmptyState(platform: "YouTube")
+              : EmptyState(platform: S.of(context).YouTube)
             ),
           ],
         ),

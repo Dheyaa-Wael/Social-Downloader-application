@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:social_downloader/generated/l10n.dart';
 import 'package:social_downloader/main.dart';
 import 'package:social_downloader/download_page.dart';
 
@@ -49,11 +50,12 @@ class _TiktokPageState extends State<TiktokPage> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = getCurrentColors(context);
     return Scaffold(
       
       appBar: PageAppBar(
         pageIcon: (appTheme == "light")? "assets/images/brand-logos/tiktok_for_light_mode.svg" : "assets/images/brand-logos/tiktok_for_dark_mode.svg",
-        pageName: "TikTok Page",
+        pageName: S.of(context).TikTok,
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 20),
@@ -66,7 +68,7 @@ class _TiktokPageState extends State<TiktokPage> {
                 child: ContentField(
                   content: tiktok,
                   isValid: isTiktokURL,
-                  label: "TikTok URL",
+                  label: S.of(context).LabelURL(S.of(context).TikTok),
                 ),
               ),
             ),
@@ -109,7 +111,7 @@ class _TiktokPageState extends State<TiktokPage> {
             Padding(
               padding: EdgeInsets.symmetric(vertical: 12),
               child:gettinginfo? ProgressSpinner(
-                label: "Getting TikTok Content Information...",
+                label: S.of(context).GettingInfo,
                 color: (appTheme == "light")? Colors.black : Colors.white,
                 secondcolor: getAppColor(appColors["platform_brand"]["tiktok_cyan"])!,
                 thirdcolor: getAppColor(appColors["platform_brand"]["tiktok_red"])!,
@@ -154,7 +156,7 @@ class _TiktokPageState extends State<TiktokPage> {
                               final filePath = download?['file_path'] as String?;
                               await channel.invokeMethod('scanMedia',{'path': filePath},);
                               // final message = await saveVideo(path!);
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("The video downloaded successfully"),duration: Duration(seconds: 5),));
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.of(context).VideoDownloaded),duration: Duration(seconds: 5),));
                               setState(() {
                                 hasInfo = false;
                                 downloading = false;
@@ -204,7 +206,7 @@ class _TiktokPageState extends State<TiktokPage> {
                               final filePath = download?['file_path'] as String?;
                               await channel.invokeMethod('scanMedia',{'path': filePath},);
                               // final message = await saveAudio(path!);
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("The audio downloaded successfully"),duration: Duration(seconds: 5),));
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.of(context).AudioDownloaded),duration: Duration(seconds: 5),));
                               setState(() {
                                 hasInfo = false;
                                 downloading = false;
@@ -235,7 +237,7 @@ class _TiktokPageState extends State<TiktokPage> {
                   )
                 ],
               ) 
-              : EmptyState(platform: "TikTok")
+              : EmptyState(platform: S.of(context).TikTok)
             ),
           ],
         ),

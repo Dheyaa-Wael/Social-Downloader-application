@@ -1,0 +1,52 @@
+{
+    "SupportedPlatforms" : "المنصات المدعومة",
+    "AITools" : "أدواة الذكاء الإصطناعي",
+    "SpeechtoText" : "الكلام الى نص",
+    "Translate" : "ترجمة",
+    "Summary" : "تلخيص",
+    "Ask" : "اسأل",
+    "YouTube" : "يوتيوب",
+    "TikTok" : "تيك توك",
+    "Instagram" : "انستغرام",
+    "SendURL" : "ارسل الرابط",
+    "LabelURL": "رابط ال{Label}",
+    "@LabelURL": {
+        "placeholders": {
+            "Label": {}
+        }
+    },
+    "EmptyStateLabelPrimary": "الصق رابط ال{platform}",
+    "@EmptyStateLabelPrimary": {
+        "placeholders": {
+            "platform": {}
+        }
+    },
+    "EmptyStateLabelSecondary": "للبدأ",
+    "SelectResolution" : "أختر الدقة",
+    "Views" : "مشاهد",
+    "Likes" : "إعجاب",
+    "NotAvailable" : "غير متوفر",
+    "DownloadVideo" : "تنزيل فيديو",
+    "DownloadAudio" : "تنزيل صوت",
+    "GettingInfo": "جاري جلب معلومات المحتوى...",
+    "VideoDownloaded" : "تم تنزيل الفيديو بنجاح",
+    "AudioDownloaded" : "تم تنزيل الصوت بنجاح",
+    "Settings" : "الاعدادات",
+    "Light" : "فاتح",
+    "Dark" : "غامق",
+    "System" : "النظام",
+    "Theme" : "السمة",
+    "Language" : "اللغة",
+    "Gettext" : "حوله الى نص",
+    "Summarize" : "لخص",
+    "TranslateArabic" : "ترجمه الى عربي",
+    "question" : "سؤالك",
+    "AIProblem1" : "أدخل رابط يوتيوب صالح",
+    "AIProblem2" : "اكتب سؤالك عن الفيديو",
+    "Generating" : "يتم التوليد...",
+    "Copy" : "نسخ",
+    "Copied" : "تم النسخ",
+    "EmptyField" : "الحقل فارغ",
+    "InvalidLink" : "ادخل رابط صالح",
+    "Version" : "اصدار"
+}
