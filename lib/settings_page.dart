@@ -96,7 +96,7 @@ class _SettingsPageState extends State<SettingsPage> {
               padding: const EdgeInsets.fromLTRB(0,16,0,8),
               child: Center(
                 child: Text(
-                  "${S.of(context).Version}: 1.1.0",
+                  "${S.of(context).Version}: 1.1.2",
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight(700),

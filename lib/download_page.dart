@@ -769,55 +769,58 @@ class DownloadProgressBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = getCurrentColors(context);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      color: getAppColor(colors["surface_card"]),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: getAppColor(colors["border"])!,
-          width: 1,
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        color: getAppColor(colors["surface_card"]),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: getAppColor(colors["border"])!,
+            width: 1,
+          )
+        ),
+        child: Container(
+          height: 72,
+          padding: EdgeInsets.symmetric(vertical: 16,horizontal: 12),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              LinearPercentIndicator(
+                percent: progress,
+                progressColor: getAppColor(appColors["brand"]["primary"])!,
+                backgroundColor: getAppColor(colors["background"]),
+                barRadius: Radius.circular(10.0),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      "${(total/1000000).toStringAsFixed(1)} MB/ ${(downloaded/1000000).toStringAsFixed(1)} MB",
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: getAppColor(colors["text_secondary"])
+                      ),
+                    ),
+                    Text(
+                      '${(progress * 100).toStringAsFixed(0)}%',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: getAppColor(colors["text_secondary"])
+                      ),
+                    ),
+                  ],
+                ),
+              )
+            ],
+          ),
         )
       ),
-      child: Container(
-        height: 72,
-        padding: EdgeInsets.symmetric(vertical: 16,horizontal: 12),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            LinearPercentIndicator(
-              percent: progress,
-              progressColor: getAppColor(appColors["brand"]["primary"])!,
-              backgroundColor: getAppColor(colors["background"]),
-              barRadius: Radius.circular(10.0),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "${(total/1000000).toStringAsFixed(1)} MB/ ${(downloaded/1000000).toStringAsFixed(1)} MB",
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: getAppColor(colors["text_secondary"])
-                    ),
-                  ),
-                  Text(
-                    '${(progress * 100).toStringAsFixed(0)}%',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      color: getAppColor(colors["text_secondary"])
-                    ),
-                  ),
-                ],
-              ),
-            )
-          ],
-        ),
-      )
     );
   }
 }

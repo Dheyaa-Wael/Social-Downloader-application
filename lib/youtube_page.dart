@@ -103,8 +103,8 @@ class _YoutubePageState extends State<YoutubePage> {
               child:gettinginfo? ProgressSpinner(
                 label: S.of(context).GettingInfo, 
                 color: getAppColor(appColors["platform_brand"]["youtube"])!,
-                secondcolor: getAppColor(appColors["light"]["surface_card"])!,
-                thirdcolor: getAppColor(appColors["dark"]["surface_card"])!,
+                secondcolor: (appTheme == "dark")? getAppColor(appColors["light"]["surface_card"]) : getAppColor(appColors["dark"]["surface_card"])!,
+                thirdcolor: (appTheme == "dark")? getAppColor(appColors["dark"]["surface_card"]) : getAppColor(appColors["dark"]["surface_card"])!,
               ) 
               : hasInfo? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

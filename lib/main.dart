@@ -148,7 +148,7 @@ void main() async {
     sharedPreferences.setInt("languageIndex",0);
   }
   if (sharedPreferences.getInt("themeIndex") == null) {
-    sharedPreferences.setInt("themeIndex",0);
+    sharedPreferences.setInt("themeIndex",1);
   }
   appSettings.themeIndex = sharedPreferences.getInt("themeIndex")!;
   appSettings.languageIndex = sharedPreferences.getInt("languageIndex")!;
