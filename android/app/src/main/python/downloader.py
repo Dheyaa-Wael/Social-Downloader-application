@@ -231,17 +231,30 @@ class MediaContent:
         random_string = ''.join(random.choices(string.ascii_letters + string.digits, k=8))
         ydl_opts = {
             'format': 'm4a/bestaudio/best',
-            'postprocessors': [{
-                'key': 'FFmpegExtractAudio',
-                'preferredcodec': 'mp3',
-                'preferredquality': '0',
-            }],
             'ffmpeg_location': get_ffmpeg_location(),
             'outtmpl': str(self.folder / f'%(title)s_{random_string}.%(ext)s'),
             'progress_hooks' : [self.progress_hook],
             "windowsfilenames": True,
+            'writethumbnail': True,
+            'embedthumbnail': True,
+            'addmetadata': True,
+            'convertthumbnails': 'jpg',
             "trim_file_name": 200,
             'updatetime': False,
+            'postprocessors': [{
+                    'key': 'FFmpegExtractAudio',
+                    'preferredcodec': 'mp3',
+                    'preferredquality': '0',
+                },
+                {
+                    'key': 'FFmpegMetadata',
+                    'add_metadata': True,
+                },
+                {
+                    'key': 'EmbedThumbnail',
+                },
+            ],
+            
         }
         if is_supported_url(self.URL):
             try:
