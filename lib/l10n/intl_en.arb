@@ -1,0 +1,52 @@
+{
+    "SupportedPlatforms" : "Supported Platforms",
+    "AITools" : "AI Tools",
+    "SpeechtoText" : "Speech to Text",
+    "Translate" : "Translate",
+    "Summary" : "Summary",
+    "Ask" : "Ask",
+    "YouTube" : "YouTube",
+    "TikTok" : "TikTok",
+    "Instagram" : "Instagram",
+    "SendURL" : "Send URL",
+    "LabelURL": "{Label} URL",
+    "@LabelURL": {
+        "placeholders": {
+            "Label": {}
+        }
+    },
+    "EmptyStateLabelPrimary": "Paste an {platform} link above",
+    "@EmptyStateLabelPrimary": {
+        "placeholders": {
+            "platform": {}
+        }
+    },
+    "EmptyStateLabelSecondary": "to get started",
+    "SelectResolution" : "Select Resolution",
+    "Views" : "Views",
+    "Likes" : "Likes",
+    "NotAvailable" : "Not Available",
+    "DownloadVideo" : "Download Video",
+    "DownloadAudio" : "Download Audio",
+    "GettingInfo" : "Getting content information...",
+    "VideoDownloaded" : "The video downloaded successfully",
+    "AudioDownloaded" : "The audio downloaded successfully",
+    "Settings" : "Settings",
+    "Light" : "Light",
+    "Dark" : "Dark",
+    "System" : "System",
+    "Theme" : "Theme",
+    "Language" : "Language",
+    "Gettext" : "Get text",
+    "Summarize" : "Summarize",
+    "TranslateArabic" : "Translate to Arabic",
+    "question" : "Your question",
+    "AIProblem1" : "Enter a valid YouTube video URL.",
+    "AIProblem2" : "Write your question about the video.",
+    "Generating" : "Generating",
+    "Copy" : "Copy",
+    "Copied" : "Copied",
+    "EmptyField" : "the field is empty",
+    "InvalidLink" : "Enter valid Link",
+    "Version" : "Version"
+}

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:social_downloader/generated/l10n.dart';
 import 'video_page.dart';
 
 class TranslatePage extends StatelessWidget {
@@ -6,10 +7,10 @@ class TranslatePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const VideoPage(
-      title: 'Translate',
-      buttonText: 'Translate to Arabic',
-      icon: Icons.translate,
+    return VideoPage(
+      title: S.of(context).Translate,
+      buttonText: S.of(context).TranslateArabic,
+      icon: "assets/icon/svg/languages.svg",
       prompt: 'Translate all speech in this video into Arabic. Write clear paragraphs. Return only the Arabic translation.',
       textDirection: TextDirection.rtl,
     );

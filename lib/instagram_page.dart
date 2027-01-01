@@ -1,18 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:social_downloader/download_page.dart';
+import 'package:social_downloader/generated/l10n.dart';
 import 'package:social_downloader/main.dart';
-import 'package:social_downloader/tiktok_page.dart';
 
-Map instagramVideo = {
-  "url": "",
-  "channel": "instagram account",
-  "title": "video title",
-  "duration": "00:00",
-  "views": "0",
-  "likes": "0",
-  "thumbnail": "https://imgs.search.brave.com/YTk2Sc8gr8_1nZY14fHzp8O_wakDNGyZZoQ0Spllcbo/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWFn/ZXMucGV4ZWxzLmNv/bS9waG90b3MvNTc0/OTc1Ny9wZXhlbHMt/cGhvdG8tNTc0OTc1/Ny5qcGVnP2NzPXRp/bnlzcmdiJmRwcj0x/Jnc9NTAw",
-};
-bool hasInfo = false;
+Content instagram = Content();
 
 bool isInstagramURL(String url) {
   Uri? uri = Uri.tryParse(url.trim());
@@ -30,28 +21,6 @@ bool isInstagramURL(String url) {
   }
 }
 
-Future<void> downloadProgress(Function(double) onReceive) async {
-  while (true) {
-    final res = await channel.invokeMethod<Map>('getProgress');
-    double progress = res!["progress"].toDouble();
-    var state = res["status"];
-    onReceive(progress);
-    if (state["state"] == 'completed' || state["state"] == 'error') break;
-    Future.delayed(Duration(milliseconds: 500));
-  }
-}
-
-void clearVideoInfo(Map instagramVideo) {
-  instagramVideo["url"] = "";
-  instagramVideo["channel"] = "instagram account";
-  instagramVideo["title"] = "video title";
-  instagramVideo["duration"] = "00:00";
-  instagramVideo["views"] = "0";
-  instagramVideo["likes"] = "0";
-  instagramVideo["thumbnail"] = "https://imgs.search.brave.com/YTk2Sc8gr8_1nZY14fHzp8O_wakDNGyZZoQ0Spllcbo/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWFn/ZXMucGV4ZWxzLmNv/bS9waG90b3MvNTc0/OTc1Ny9wZXhlbHMt/cGhvdG8tNTc0OTc1/Ny5qcGVnP2NzPXRp/bnlzcmdiJmRwcj0x/Jnc9NTAw";
-  hasInfo = false;
-}
-
 class InstagramPage extends StatefulWidget {
   const InstagramPage({super.key});
 
@@ -63,242 +32,209 @@ class _InstagramPageState extends State<InstagramPage> {
   GlobalKey<FormState> formstate = GlobalKey();
   bool downloading = false;
   bool gettinginfo = false;
+  bool hasInfo = false;
   double progress = 0;
+  double total = 0;
+  double downloaded= 0;
+
+  @override
+  void dispose() {
+    instagram.clearContentInfo();
+    hasInfo = false;
+    total = 0;
+    downloaded = 0;
+    progress = 0;
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final colors = getCurrentColors(context);
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Instagram Page", style: GoogleFonts.syne(fontSize: 25,color: Colors.white),),
-        backgroundColor: Colors.transparent,
-        iconTheme: IconThemeData(color: Colors.white),
-        centerTitle: true,
-        flexibleSpace: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-              Color(0xFFf9ce34),
-              Color(0xFFee2a7b),
-              Color(0xFF6228d7),
-              ],
-            ),
-          ),
-        ),
+      appBar: PageAppBar(
+        pageIcon: "assets/images/brand-logos/instagram.svg",
+        pageName: S.of(context).Instagram
       ),
       body: Padding(
-        padding: const EdgeInsets.all(15),
+        padding: EdgeInsets.symmetric(horizontal: 20),
         child: ListView(
           children: [
-            SizedBox(height: 30),
-            Form(
-              key: formstate,
-              child: TextFormField(
-                validator: (value) {
-                  if (value!.trim().isEmpty) {
-                    return "the field is empty";
-                  } else if (!isInstagramURL(value)) {
-                    return "Enter valid Instagram Link";
-                  }
-                  return null;
-                },
-                onSaved: (value) {
-                  instagramVideo["url"] = value;
-                },
-                decoration: InputDecoration(
-                  label: Text("instagram URL"),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              child: Form(
+                key: formstate,
+                child: ContentField(
+                  content: instagram,
+                  isValid: isInstagramURL,
+                  label: S.of(context).LabelURL(S.of(context).Instagram),
                 ),
               ),
             ),
-            SizedBox(height: 30),
-            gettinginfo
-                ? LinearProgressIndicator()
-                : MaterialButton(
-                    onPressed: () async {
-                      if (formstate.currentState!.validate()) {
-                        formstate.currentState!.save();
-                        FocusScope.of(context).unfocus();
-                        try {
-                          setState(() {
-                            gettinginfo = true;
-                          });
-                          final videoInfo = await channel.invokeMethod<Map>('getContentInfo', {
-                            'url': instagramVideo["url"],
-                            'folder': '/storage/emulated/0/Download',
-                          });
-                          instagramVideo["channel"] = videoInfo!["channel"];
-                          instagramVideo["title"] = videoInfo["title"];
-                          instagramVideo["duration"] = videoInfo["duration_string"];
-                          instagramVideo["views"] = videoInfo["views"];
-                          instagramVideo["likes"] = videoInfo["likes"];
-                          if (videoInfo["thumbnail"] == null) {
-                            instagramVideo["thumbnail"] = "https://imgs.search.brave.com/YTk2Sc8gr8_1nZY14fHzp8O_wakDNGyZZoQ0Spllcbo/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWFn/ZXMucGV4ZWxzLmNv/bS9waG90b3MvNTc0/OTc1Ny9wZXhlbHMt/cGhvdG8tNTc0OTc1/Ny5qcGVnP2NzPXRp/bnlzcmdiJmRwcj0x/Jnc9NTAw";
-                          } else {
-                            instagramVideo["thumbnail"] = videoInfo["thumbnail"];
-                          }
-                          setState(() {
-                            gettinginfo = false;
-                            hasInfo = true;
-                          });
-                        } on Exception catch (e) {
-                          String msg;
-                          msg = "Unexpected error: $e";
-                          if (mounted) {
-                            ScaffoldMessenger.of(context,).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
-                          }
-                        }
-                        setState(() {
-                            gettinginfo = false;
-                          });
-                      } else {
-                        print("invalid");
-                      }
-                    },
-                    height: 40,
-                    color: const Color.fromARGB(255, 131, 58, 180),
-                    textColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadiusGeometry.circular(10),
-                    ),
-                    child: Text("Send URL"),
+            InkWell(
+              onTap: () async {
+                if (formstate.currentState!.validate()) {
+                  formstate.currentState!.save();
+                  FocusScope.of(context).unfocus();
+                  try {
+                    setState(() {
+                      gettinginfo = true;
+                    });
+                    final videoInfo = await channel.invokeMethod<Map>('getContentInfo', {
+                      'url': instagram.url,
+                      'folder': '/storage/emulated/0/Download',
+                    });
+                    instagram.setContentInfo(videoInfo);
+                    setState(() {
+                      gettinginfo = false;
+                      hasInfo = true;
+                    });
+                  } on Exception catch (e) {
+                    hasInfo = false;
+                    String msg;
+                    msg = "Unexpected error: $e";
+                    if (mounted) {
+                      ScaffoldMessenger.of(context,).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
+                    }
+                  }
+                  setState(() {
+                      gettinginfo = false;
+                    });
+                } else {
+                  print("invalid");
+                }
+              },
+              child: ContentButton(),
+            ),
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child:gettinginfo? ProgressSpinner(
+                label: S.of(context).GettingInfo,
+                color: getAppColor(appColors["platform_brand"]["instagram_gradient"][0])!,
+                secondcolor: getAppColor(appColors["platform_brand"]["instagram_gradient"][2])!,
+                thirdcolor: getAppColor(appColors["platform_brand"]["instagram_gradient"][4])!,
+              ) 
+              : hasInfo? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ShortVideoCard(
+                    content: instagram,
                   ),
-            SizedBox(height: 50),
-            Container(
-              width: double.infinity,
-              height: 1100,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(10),
-                color: const Color.fromARGB(255, 220, 217, 217),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadiusGeometry.circular(10),
-                      child: Image.network(instagramVideo["thumbnail"]),
-                    ),
-                    Text(
-                      "${instagramVideo["title"]}",
-                      style: TextStyle(fontSize: 22),
-                    ),
-                    Text(
-                      "${instagramVideo["channel"]}",
-                      style: TextStyle(fontSize: 22),
-                    ),
-                    Text(
-                      "${instagramVideo["duration"]}",
-                      style: TextStyle(fontSize: 22),
-                    ),
-                    Text(
-                      "${instagramVideo["views"]} Views",
-                      style: TextStyle(fontSize: 22),
-                    ),
-                    Text(
-                      "${instagramVideo["likes"]} Likes",
-                      style: TextStyle(fontSize: 22),
-                    ),
-                    downloading? SizedBox() : Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: 16),
+                    child: downloading? DownloadProgressBar(
+                      progress: progress, 
+                      total: total, 
+                      downloaded: downloaded,
+                    ) 
+                    : Column(
+                      spacing: 12,
                       children: [
-                        if (!downloading && hasInfo) ...[
-                          MaterialButton(
-                            onPressed: () async {
-                              try {
-                                setState(() {downloading = true;progress = 0;});
-                                final downloadFuture = channel.invokeMethod('downloadVideo', {'resolution': 1440});
-                                final results = await Future.wait([
-                                  downloadFuture,
-                                  downloadProgress((sp) {
-                                    setState(() {
-                                      progress = sp;
-                                    });
-                                  },),
-                                ]);
-                                final download = results[0] as Map?;
-                                final filePath = download?['file_path'] as String?;
-                                await channel.invokeMethod('scanMedia',{'path': filePath},);
-                                // final message = await saveVideo(path!);
-                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the video Saved to Downloads"),duration: Duration(seconds: 5),));
-                                setState(() {
-                                  downloading = false;
-                                  clearVideoInfo(instagramVideo);
-                                });
-                              } on Exception catch (e) {
-                                String msg = "Unexpected error: $e";
-                                if (mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
-                                }
-                                setState(() {
-                                  downloading = false;
-                                  progress = 0;
-                                  clearVideoInfo(tiktokVideo);
-                                });
+                        InkWell(
+                          onTap: () async {
+                            try {
+                              setState(() {
+                                downloading = true;
+                                total = 0;
+                                downloaded = 0;
+                                progress = 0;
+                              });
+                              final downloadFuture = channel.invokeMethod('downloadVideo', {'resolution': 2160});
+                              final results = await Future.wait([
+                                downloadFuture,
+                                instagram.downloadProgress((t,d,p) {
+                                  setState(() {
+                                    total = t;
+                                    downloaded = d;
+                                    progress = p;
+                                  });
+                                },),
+                              ]);
+                              final download = results[0] as Map?;
+                              final filePath = download?['file_path'] as String?;
+                              await channel.invokeMethod('scanMedia',{'path': filePath},);
+                              // final message = await saveVideo(path!);
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.of(context).VideoDownloaded),duration: Duration(seconds: 5),));
+                              setState(() {
+                                hasInfo = false;
+                                downloading = false;
+                                total = 0;
+                                downloaded = 0;
+                                progress = 0;
+                                instagram.clearContentInfo();
+                              });
+                            } on Exception catch (e) {
+                              String msg = "Unexpected error: $e";
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
                               }
-                            },
-                            height: 40,
-                            color: Colors.red,
-                            textColor: Colors.white,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadiusGeometry.circular(10)),
-                            child: Text("Download Video"),
-                          ),
-                          MaterialButton(
-                            onPressed: () async {
-                              try {
-                                setState(() {downloading = true;progress = 0;});
-                                final downloadFuture = channel.invokeMethod('downloadAudio');
-                                final results = await Future.wait([
-                                  downloadFuture,
-                                  downloadProgress((sp) {
-                                    setState(() {
-                                      progress = sp;
-                                    });
-                                  },),
-                                ]);
-                                final download = results[0] as Map?;
-                                final filePath = download?['file_path'] as String?;
-                                await channel.invokeMethod('scanMedia',{'path': filePath},);
-                                // final message = await saveAudio(path!);
-                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("the audio saved to Downloads"),duration: Duration(seconds: 5),));
-                                setState(() {
-                                  downloading = false;
-                                  clearVideoInfo(instagramVideo);
-                                });
-                              } on Exception catch (e) {
-                                String msg = "Unexpected error: $e";
-                                if (mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
-                                }
-                                setState(() {
-                                  downloading = false;
-                                  progress = 0;
-                                  clearVideoInfo(instagramVideo);
-                                });
+                              setState(() {
+                                hasInfo = false;
+                                downloading = false;
+                                total = 0;
+                                downloaded = 0;
+                                progress = 0;
+                                instagram.clearContentInfo();
+                              });
+                            }
+                          },
+                          child: DownloadVideoButton()
+                        ),
+                        InkWell(
+                          onTap: () async {
+                            try {
+                              setState(() {
+                                downloading = true;
+                                total = 0;
+                                downloaded = 0;
+                                progress = 0;
+                              });
+                              final downloadFuture = channel.invokeMethod('downloadAudio');
+                              final results = await Future.wait([
+                                downloadFuture,
+                                instagram.downloadProgress((t,d,p) {
+                                  setState(() {
+                                    total = t;
+                                    downloaded = d;
+                                    progress = p;
+                                  });
+                                },),
+                              ]);
+                              final download = results[0] as Map?;
+                              final filePath = download?['file_path'] as String?;
+                              await channel.invokeMethod('scanMedia',{'path': filePath},);
+                              // final message = await saveAudio(path!);
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(S.of(context).AudioDownloaded),duration: Duration(seconds: 5),));
+                              setState(() {
+                                hasInfo = false;
+                                downloading = false;
+                                total = 0;
+                                downloaded = 0;
+                                progress = 0;
+                                instagram.clearContentInfo();
+                              });
+                            } on Exception catch (e) {
+                              String msg = "Unexpected error: $e";
+                              if (mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg),duration: Duration(seconds: 5),));
                               }
-                            },
-                            height: 40,
-                            color: Colors.blue,
-                            textColor: Colors.white,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadiusGeometry.circular(10)),
-                            child: Text("Download Audio"),
-                          ),
-                        ]
+                              setState(() {
+                                hasInfo = false;
+                                downloading = false;
+                                total = 0;
+                                downloaded = 0;
+                                progress = 0;
+                                instagram.clearContentInfo();
+                              });
+                            }
+                          },
+                          child: DownloadAudioButton(),
+                        )
                       ],
-                    ),
-                    SizedBox(height: 10),
-                    if (downloading) ...[
-                      LinearProgressIndicator(value: progress),
-                      Text('${(progress * 100).toStringAsFixed(0)}%'),
-                    ],
-                    SizedBox(height: 10),
-                  ],
-                ),
-              ),
+                    ) 
+                  )
+                ],
+              ) 
+              : EmptyState(platform: S.of(context).Instagram)
             ),
           ],
         ),
